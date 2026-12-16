@@ -437,16 +437,16 @@
                   <span>✨</span>
                   <span>UPDATE LOG</span>
                 </span>
-                <span class="font-orbitron text-[10px] px-2 py-0.5 rounded-full bg-cyan-950/90 border border-cyan-500/40 text-cyan-200">v1.3</span>
+                <span class="font-orbitron text-[10px] px-2 py-0.5 rounded-full bg-cyan-950/90 border border-cyan-500/40 text-cyan-200">v1.4</span>
               </div>
               <ul class="space-y-0.5 text-[10px] sm:text-[11px] text-slate-300 leading-snug">
                 <li class="flex items-start gap-2">
                   <span class="font-orbitron text-[10px] text-amber-300 shrink-0">12/16</span>
-                  <span class="truncate">iPad表示最適化・ホーム画面ノー・スクロール化</span>
+                  <span class="truncate">クリア・ランキング・ルール画面も全画面ノー・スクロール化</span>
                 </li>
                 <li class="flex items-start gap-2">
                   <span class="font-orbitron text-[10px] text-cyan-300 shrink-0">12/16</span>
-                  <span class="truncate">発射後の倍率ロック機能（公平性アップ）を追加</span>
+                  <span class="truncate">iPad表示最適化＆発射後の倍率ロック機能を追加</span>
                 </li>
                 <li class="flex items-start gap-2">
                   <span class="font-orbitron text-[10px] text-slate-400 shrink-0">12/15</span>
@@ -459,71 +459,72 @@
       </div>
     </div>
 
-    <!-- ==================== オンラインランキングモーダル ==================== -->
-    <div id="rankingOverlay" class="hidden absolute inset-0 z-40 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-3 sm:p-4">
-      <div class="sf-panel animate-pop rounded-3xl p-4 sm:p-6 max-w-lg w-full border-amber-400/50 shadow-2xl flex flex-col max-h-[90vh]">
-        <div class="flex items-center justify-between mb-3 shrink-0">
+    <!-- ==================== オンラインランキングモーダル（2カラム・ノー・スクロール） ==================== -->
+    <div id="rankingOverlay" class="hidden absolute inset-0 z-40 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-2.5 sm:p-4 overflow-hidden">
+      <div class="sf-panel animate-pop rounded-3xl p-3.5 sm:p-5 max-w-3xl w-full max-h-full border-amber-400/50 shadow-2xl flex flex-col">
+        <!-- ヘッダー＋タブを1行に集約して縦幅を節約 -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 shrink-0">
           <div class="flex items-center gap-2">
-            <span class="text-xl">🏆</span>
+            <span class="text-lg sm:text-xl">🏆</span>
             <div>
-              <h2 class="text-base sm:text-lg font-black text-white leading-tight">オンラインランキング TOP 10</h2>
-              <p id="rankingUpdatedAt" class="text-[11px] text-slate-400">読み込み中...</p>
+              <h2 class="text-sm sm:text-base font-black text-white leading-tight">オンラインランキング TOP 10</h2>
+              <p id="rankingUpdatedAt" class="text-[10px] sm:text-[11px] text-slate-400">読み込み中...</p>
             </div>
           </div>
-          <div class="flex items-center gap-1.5">
-            <button id="refreshRankingBtn" class="game-btn px-2.5 py-1.5 rounded-xl text-xs font-bold text-cyan-200" title="最新データに更新">🔄 更新</button>
-            <button id="closeRankingBtn" class="game-btn px-3 py-1.5 rounded-xl text-xs font-bold text-slate-200">✕</button>
-          </div>
-        </div>
 
-        <!-- タブ切り替え（総合 / STAGE 1〜5） -->
-        <div id="rankingTabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-2 shrink-0">
-          <button data-rtab="total" class="rtab-btn game-btn active-amber px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap">👑 総合</button>
-          <button data-rtab="1" class="rtab-btn game-btn px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap">ST 1</button>
-          <button data-rtab="2" class="rtab-btn game-btn px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap">ST 2</button>
-          <button data-rtab="3" class="rtab-btn game-btn px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap">ST 3</button>
-          <button data-rtab="4" class="rtab-btn game-btn px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap">ST 4</button>
-          <button data-rtab="5" class="rtab-btn game-btn px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap">ST 5</button>
+          <div id="rankingTabs" class="flex items-center gap-1 overflow-x-auto no-scrollbar">
+            <button data-rtab="total" class="rtab-btn game-btn active-amber px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap">👑 総合</button>
+            <button data-rtab="1" class="rtab-btn game-btn px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap">ST 1</button>
+            <button data-rtab="2" class="rtab-btn game-btn px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap">ST 2</button>
+            <button data-rtab="3" class="rtab-btn game-btn px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap">ST 3</button>
+            <button data-rtab="4" class="rtab-btn game-btn px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap">ST 4</button>
+            <button data-rtab="5" class="rtab-btn game-btn px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap">ST 5</button>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button id="refreshRankingBtn" class="game-btn px-2.5 py-1 rounded-xl text-xs font-bold text-cyan-200" title="最新データに更新">🔄 更新</button>
+            <button id="closeRankingBtn" class="game-btn px-2.5 py-1 rounded-xl text-xs font-bold text-slate-200">✕</button>
+          </div>
         </div>
 
         <!-- GAS未設定時の案内バナー -->
-        <div id="rankingSetupNotice" class="hidden mb-2.5 px-3 py-2 rounded-xl bg-amber-950/60 border border-amber-400/40 text-xs text-amber-200 leading-relaxed shrink-0">
-          ⚠️ 現在 <strong>GAS_API_URL</strong> が未設定のためローカル表示モードです。HTML内の <code>GAS_API_URL</code> にスプレッドシートのURLを設定すると、友人とオンライン競争できます！
+        <div id="rankingSetupNotice" class="hidden mb-2 px-3 py-1.5 rounded-xl bg-amber-950/60 border border-amber-400/40 text-[11px] text-amber-200 leading-snug shrink-0">
+          ⚠️ 現在 <strong>GAS_API_URL</strong> が未設定のためローカル表示モードです。
         </div>
 
-        <!-- ランキングリスト表示領域 -->
-        <div id="rankingListBody" class="flex-1 overflow-y-auto rounded-2xl bg-slate-900/80 border border-slate-700/80 p-2.5 space-y-1.5 min-h-[220px]">
+        <!-- ランキングリスト表示領域（左：1〜5位 / 右：6〜10位の2カラム表示） -->
+        <div id="rankingListBody" class="rounded-2xl bg-slate-900/80 border border-slate-700/80 p-2 sm:p-2.5">
           <!-- JSで動的描画 -->
         </div>
 
-        <div class="mt-3 pt-2 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400 shrink-0">
-          <span>※同一プレイヤーは各ステージ最高点のみ集計</span>
+        <div class="mt-2.5 pt-2 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400 shrink-0">
+          <span>※同一プレイヤーは各ステージ最高点のみ集計（背景タップでも閉じられます）</span>
           <button id="okRankingBtn" class="game-btn px-4 py-1.5 rounded-xl text-xs font-bold text-slate-100">閉じる</button>
         </div>
       </div>
     </div>
 
-    <!-- スコア計算式・倍率解説モーダル -->
-    <div id="scoreHelpOverlay" class="hidden absolute inset-0 z-40 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
-      <div class="sf-panel animate-pop rounded-3xl p-5 sm:p-6 max-w-lg w-full border-cyan-400/60 shadow-2xl">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-lg sm:text-xl font-black text-white flex items-center gap-2">
+    <!-- スコア計算式・倍率解説モーダル（コンパクト・ノー・スクロール） -->
+    <div id="scoreHelpOverlay" class="hidden absolute inset-0 z-40 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-2.5 sm:p-4 overflow-hidden">
+      <div class="sf-panel animate-pop rounded-3xl p-4 sm:p-5 max-w-2xl w-full max-h-full border-cyan-400/60 shadow-2xl">
+        <div class="flex items-center justify-between mb-2.5">
+          <h2 class="text-base sm:text-lg font-black text-white flex items-center gap-2">
             <span>🏆</span>
             <span>スコア計算ルール＆現在の倍率</span>
           </h2>
-          <button id="closeScoreHelpBtn" class="game-btn px-3 py-1 rounded-xl text-sm font-bold text-slate-200">✕</button>
+          <button id="closeScoreHelpBtn" class="game-btn px-3 py-1 rounded-xl text-xs sm:text-sm font-bold text-slate-200">✕</button>
         </div>
 
-        <div class="rounded-2xl bg-gradient-to-r from-cyan-950/80 via-indigo-950/80 to-fuchsia-950/80 border border-cyan-400/40 p-3.5 mb-4">
-          <div class="text-xs text-cyan-200 font-bold mb-1">最終スコア ＝ 基本スコア合計 × 総合チャレンジ倍率</div>
-          <div class="flex items-center justify-between text-xs sm:text-sm text-slate-200 flex-wrap gap-1">
-            <span>現在設定：<span id="helpFormulaDetail" class="font-orbitron text-cyan-300">1.00 × 1.00 × 1.00</span></span>
-            <span class="font-orbitron font-black text-lg text-amber-300" id="helpTotalMul">SCORE x1.00</span>
+        <div class="rounded-2xl bg-gradient-to-r from-cyan-950/80 via-indigo-950/80 to-fuchsia-950/80 border border-cyan-400/40 px-3.5 py-2.5 mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-[11px] text-cyan-200 font-bold">最終スコア ＝ 基本スコア合計 × 総合チャレンジ倍率</div>
+            <div class="text-xs text-slate-300">現在設定：<span id="helpFormulaDetail" class="font-orbitron text-cyan-300">1.00 × 1.00 × 1.00</span></div>
           </div>
+          <span class="font-orbitron font-black text-lg text-amber-300" id="helpTotalMul">SCORE x1.00</span>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm mb-4">
-          <div class="rounded-2xl bg-slate-900/80 border border-slate-700/80 p-3 space-y-1.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs mb-3">
+          <div class="rounded-2xl bg-slate-900/80 border border-slate-700/80 p-3 space-y-1">
             <div class="font-bold text-cyan-300 border-b border-slate-700/80 pb-1">基本スコア内訳（上限なし！）</div>
             <div class="flex justify-between"><span>基本クリア点</span><span class="font-orbitron font-bold text-white">+1,000</span></div>
             <div class="flex justify-between"><span>一発クリア（1投目）</span><span class="font-orbitron font-bold text-amber-300">+500</span></div>
@@ -533,137 +534,153 @@
             <div class="flex justify-between"><span>スリングショット（無制限）</span><span class="font-orbitron font-bold text-sky-300">+400/回</span></div>
           </div>
 
-          <div class="rounded-2xl bg-slate-900/80 border border-slate-700/80 p-3 space-y-1.5">
-            <div class="font-bold text-fuchsia-300 border-b border-slate-700/80 pb-1">チャレンジ倍率（乗算）</div>
-            <div class="flex justify-between"><span>重力倍率 (0.5x〜2.5x)</span><span class="font-orbitron font-bold text-cyan-300">×0.85〜1.90</span></div>
-            <div class="flex justify-between"><span>時空グリッド OFF</span><span class="font-orbitron font-bold text-amber-300">×1.30</span></div>
-            <div class="flex justify-between"><span>予測：長め / 標準</span><span class="font-orbitron font-bold text-slate-300">×0.85 / 1.00</span></div>
-            <div class="flex justify-between"><span>予測：短め / なし</span><span class="font-orbitron font-bold text-amber-300">×1.30 / 1.60</span></div>
+          <div class="rounded-2xl bg-slate-900/80 border border-slate-700/80 p-3 space-y-1 flex flex-col justify-between">
+            <div class="space-y-1">
+              <div class="font-bold text-fuchsia-300 border-b border-slate-700/80 pb-1">チャレンジ倍率（乗算・発射時ロック）</div>
+              <div class="flex justify-between"><span>重力倍率 (0.5x〜2.5x)</span><span class="font-orbitron font-bold text-cyan-300">×0.85〜1.90</span></div>
+              <div class="flex justify-between"><span>時空グリッド OFF</span><span class="font-orbitron font-bold text-amber-300">×1.30</span></div>
+              <div class="flex justify-between"><span>予測：長め / 標準</span><span class="font-orbitron font-bold text-slate-300">×0.85 / 1.00</span></div>
+              <div class="flex justify-between"><span>予測：短め / なし</span><span class="font-orbitron font-bold text-amber-300">×1.30 / 1.60</span></div>
+            </div>
+            <p class="text-[11px] text-slate-400 leading-snug pt-2 border-t border-slate-800">
+              💡 惑星を周回したり壁を連鎖させて稼ぎ、最後にブラックホールへ沈めれば数万点超えも狙えます！
+            </p>
           </div>
         </div>
 
-        <p class="text-[11px] sm:text-xs text-slate-400 leading-relaxed mb-4">
-          💡 ヒント：距離・壁コンボ・スリングショットはすべて<strong class="text-amber-300">青天井</strong>！惑星を周回したり壁を連鎖させて稼ぎまくり、最後にブラックホールへ沈めれば数万点超えも狙えます！
-        </p>
-
-        <button id="okScoreHelpBtn" class="game-btn primary-cta w-full py-2.5 rounded-xl font-bold text-sm">
+        <button id="okScoreHelpBtn" class="game-btn primary-cta w-full py-2 rounded-xl font-bold text-xs sm:text-sm">
           閉じる
         </button>
       </div>
     </div>
 
-    <!-- ステージクリアオーバーレイ（スコア明細表＋ランキング登録付き） -->
-    <div id="clearOverlay" class="hidden absolute inset-0 z-30 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
-      <div class="sf-panel animate-pop rounded-3xl p-4 sm:p-6 max-w-md w-full text-center border-cyan-400/60 shadow-2xl shadow-cyan-500/25 my-auto">
-        <div class="flex items-center justify-center gap-2 mb-1">
-          <p class="font-orbitron text-xs font-bold tracking-widest text-cyan-300 uppercase">Mission Complete</p>
-          <span id="newRecordBadge" class="hidden px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-fuchsia-500 text-slate-950 font-orbitron font-black text-[10px] tracking-wider shadow">
-            NEW RECORD!
-          </span>
-        </div>
-        <h2 id="clearTitle" class="text-xl sm:text-2xl font-black text-white">ブラックホール到達！</h2>
-        <p id="clearSub" class="text-xs sm:text-sm text-slate-300 mt-0.5 mb-2.5">見事な重力コントロールでした！</p>
-
-        <!-- スコア内訳明細表 -->
-        <div class="rounded-2xl bg-slate-900/85 border border-slate-700/80 p-3 text-left text-xs sm:text-sm space-y-1 mb-2.5">
-          <div class="score-row-anim flex justify-between items-center" style="animation-delay: 0.04s;">
-            <span class="text-slate-300">基本クリア点</span>
-            <span id="bdBasePts" class="font-orbitron font-bold text-white">+1,000 pts</span>
-          </div>
-          <div class="score-row-anim flex justify-between items-center" style="animation-delay: 0.10s;">
-            <span class="text-slate-300">一発クリア <span id="bdShotNote" class="text-[11px] text-slate-400">(1投目)</span></span>
-            <span id="bdOneShotPts" class="font-orbitron font-bold text-amber-300">+500 pts</span>
-          </div>
-          <div class="score-row-anim flex justify-between items-center" style="animation-delay: 0.16s;">
-            <span class="text-slate-300">飛行距離 <span id="bdDistNote" class="text-[11px] text-slate-400">(0km)</span></span>
-            <span id="bdDistPts" class="font-orbitron font-bold text-cyan-300">+0 pts</span>
-          </div>
-          <div class="score-row-anim flex justify-between items-center" style="animation-delay: 0.22s;">
-            <span class="text-slate-300">オービット <span id="bdOrbitNote" class="text-[11px] text-slate-400">(0回)</span></span>
-            <span id="bdOrbitPts" class="font-orbitron font-bold text-emerald-300">+0 pts</span>
-          </div>
-          <div class="score-row-anim flex justify-between items-center" style="animation-delay: 0.28s;">
-            <span class="text-slate-300">壁コンボ <span id="bdBounceNote" class="text-[11px] text-slate-400">(0 HIT)</span></span>
-            <span id="bdBouncePts" class="font-orbitron font-bold text-fuchsia-300">+0 pts</span>
-          </div>
-          <div class="score-row-anim flex justify-between items-center" style="animation-delay: 0.34s;">
-            <span class="text-slate-300">スリングショット <span id="bdSlingNote" class="text-[11px] text-slate-400">(0回)</span></span>
-            <span id="bdSlingPts" class="font-orbitron font-bold text-sky-300">+0 pts</span>
-          </div>
-
-          <div class="border-t border-slate-700/80 my-1 pt-1 score-row-anim flex justify-between items-center font-bold" style="animation-delay: 0.40s;">
-            <span class="text-slate-200">基本スコア小計</span>
-            <span id="bdSubtotalPts" class="font-orbitron text-white">1,500 pts</span>
-          </div>
-
-          <!-- チャレンジ倍率内訳 -->
-          <div class="score-row-anim rounded-xl bg-slate-950/75 border border-cyan-500/30 p-2 mt-1.5 space-y-0.5 text-[11px] sm:text-xs" style="animation-delay: 0.48s;">
-            <div class="flex justify-between items-center text-cyan-200 font-bold">
-              <span>総合チャレンジ倍率</span>
-              <span id="bdTotalMul" class="font-orbitron text-sm text-amber-300">×1.00</span>
-            </div>
-            <div class="flex flex-wrap justify-between gap-x-2 text-slate-400">
-              <span>重力(<span id="bdGravVal">1.0x</span>): <strong id="bdGravMul" class="text-slate-200 font-orbitron">×1.00</strong></span>
-              <span>グリッド: <strong id="bdGridMul" class="text-slate-200 font-orbitron">×1.00</strong></span>
-              <span>予測: <strong id="bdPredMul" class="text-slate-200 font-orbitron">×1.00</strong></span>
-            </div>
-          </div>
-
-          <!-- 最終スコア -->
-          <div class="score-row-anim pt-1.5 flex items-baseline justify-between" style="animation-delay: 0.56s;">
-            <span class="text-sm font-black text-cyan-200">最終スコア</span>
-            <div class="text-right">
-              <span id="bdFinalScore" class="font-orbitron text-2xl sm:text-3xl font-black bg-gradient-to-r from-amber-300 via-yellow-200 to-cyan-300 bg-clip-text text-transparent">0</span>
-              <span class="font-orbitron text-xs font-bold text-slate-400 ml-1">pts</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- オンラインランキング登録ボックス（STAGE 1〜5のみ表示） -->
-        <div id="onlineSubmitBox" class="rounded-2xl bg-gradient-to-r from-amber-950/50 via-slate-900/90 to-cyan-950/50 border border-amber-400/40 p-2.5 mb-2.5 text-left">
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="text-xs font-bold text-amber-300 flex items-center gap-1">
-              <span>🏆</span> オンラインランキングに登録
+    <!-- ステージクリアオーバーレイ（2カラム・ノー・スクロール設計） -->
+    <div id="clearOverlay" class="hidden absolute inset-0 z-30 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-2.5 sm:p-4 overflow-hidden">
+      <div class="sf-panel animate-pop rounded-3xl p-3.5 sm:p-5 max-w-3xl w-full max-h-full border-cyan-400/60 shadow-2xl shadow-cyan-500/25">
+        <!-- 上部タイトル行 -->
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="flex flex-wrap items-center gap-2 min-w-0">
+            <span class="font-orbitron text-[10px] sm:text-xs font-bold tracking-widest text-cyan-300 uppercase px-2 py-0.5 rounded-full bg-cyan-950/80 border border-cyan-400/40">Mission Complete</span>
+            <h2 id="clearTitle" class="text-lg sm:text-xl font-black text-white truncate">ブラックホール到達！</h2>
+            <span id="newRecordBadge" class="hidden px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-fuchsia-500 text-slate-950 font-orbitron font-black text-[10px] tracking-wider shadow">
+              NEW RECORD!
             </span>
-            <span id="submitStatusText" class="text-[11px] text-slate-400">ニックネームを入力</span>
           </div>
-          <div class="flex items-center gap-2">
-            <input
-              id="playerNameInput"
-              type="text"
-              maxlength="12"
-              placeholder="名前 (12文字まで)"
-              class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-950/90 border border-slate-600/80 focus:border-cyan-400 focus:outline-none text-xs sm:text-sm font-bold text-white placeholder-slate-500"
-            />
-            <button id="submitScoreBtn" class="game-btn active-amber px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap shrink-0">
-              登録する
-            </button>
-          </div>
+          <button id="closeClearBtn" class="game-btn px-2.5 py-1 rounded-xl text-xs font-bold text-slate-300 shrink-0" title="閉じて再挑戦">✕</button>
         </div>
 
-        <!-- 飛行統計ミニバー -->
-        <div class="grid grid-cols-3 gap-2 mb-3 text-xs">
-          <div class="rounded-xl bg-slate-900/70 border border-slate-800 py-1.5 px-2">
-            <div class="text-[10px] text-slate-400">発射回数</div>
-            <div id="resShots" class="font-orbitron font-bold text-cyan-300">1回</div>
-          </div>
-          <div class="rounded-xl bg-slate-900/70 border border-slate-800 py-1.5 px-2">
-            <div class="text-[10px] text-slate-400">飛行時間</div>
-            <div id="resTime" class="font-orbitron font-bold text-fuchsia-300">3.2s</div>
-          </div>
-          <div class="rounded-xl bg-slate-900/70 border border-slate-800 py-1.5 px-2">
-            <div class="text-[10px] text-slate-400">軌道距離</div>
-            <div id="resDist" class="font-orbitron font-bold text-amber-300">1240km</div>
-          </div>
-        </div>
+        <!-- メイン2カラム（左：スコア明細 / 右：最終スコア・登録・操作） -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
+          <!-- 左カラム：スコア内訳明細表 -->
+          <div class="md:col-span-6 rounded-2xl bg-slate-900/85 border border-slate-700/80 p-3 text-left text-xs space-y-1 flex flex-col justify-between">
+            <div class="space-y-1">
+              <div class="score-row-anim flex justify-between items-center" style="animation-delay: 0.04s;">
+                <span class="text-slate-300">基本クリア点</span>
+                <span id="bdBasePts" class="font-orbitron font-bold text-white">+1,000 pts</span>
+              </div>
+              <div class="score-row-anim flex justify-between items-center" style="animation-delay: 0.10s;">
+                <span class="text-slate-300">一発クリア <span id="bdShotNote" class="text-[10px] text-slate-400">(1投目)</span></span>
+                <span id="bdOneShotPts" class="font-orbitron font-bold text-amber-300">+500 pts</span>
+              </div>
+              <div class="score-row-anim flex justify-between items-center" style="animation-delay: 0.16s;">
+                <span class="text-slate-300">飛行距離 <span id="bdDistNote" class="text-[10px] text-slate-400">(0km)</span></span>
+                <span id="bdDistPts" class="font-orbitron font-bold text-cyan-300">+0 pts</span>
+              </div>
+              <div class="score-row-anim flex justify-between items-center" style="animation-delay: 0.22s;">
+                <span class="text-slate-300">オービット <span id="bdOrbitNote" class="text-[10px] text-slate-400">(0回)</span></span>
+                <span id="bdOrbitPts" class="font-orbitron font-bold text-emerald-300">+0 pts</span>
+              </div>
+              <div class="score-row-anim flex justify-between items-center" style="animation-delay: 0.28s;">
+                <span class="text-slate-300">壁コンボ <span id="bdBounceNote" class="text-[10px] text-slate-400">(0 HIT)</span></span>
+                <span id="bdBouncePts" class="font-orbitron font-bold text-fuchsia-300">+0 pts</span>
+              </div>
+              <div class="score-row-anim flex justify-between items-center" style="animation-delay: 0.34s;">
+                <span class="text-slate-300">スリングショット <span id="bdSlingNote" class="text-[10px] text-slate-400">(0回)</span></span>
+                <span id="bdSlingPts" class="font-orbitron font-bold text-sky-300">+0 pts</span>
+              </div>
+            </div>
 
-        <div class="flex items-center justify-center gap-2.5">
-          <button id="clearRetryBtn" class="game-btn px-3 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-slate-100 flex-1">
-            もう一度挑戦
-          </button>
-          <button id="clearNextBtn" class="game-btn primary-cta px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex-1">
-            次のステージへ →
-          </button>
+            <div class="pt-1.5 mt-1 border-t border-slate-700/80 space-y-1.5">
+              <div class="score-row-anim flex justify-between items-center font-bold" style="animation-delay: 0.40s;">
+                <span class="text-slate-200">基本スコア小計</span>
+                <span id="bdSubtotalPts" class="font-orbitron text-white">1,500 pts</span>
+              </div>
+
+              <!-- チャレンジ倍率内訳 -->
+              <div class="score-row-anim rounded-xl bg-slate-950/75 border border-cyan-500/30 px-2.5 py-1.5 space-y-0.5 text-[11px]" style="animation-delay: 0.48s;">
+                <div class="flex justify-between items-center text-cyan-200 font-bold">
+                  <span>総合チャレンジ倍率</span>
+                  <span id="bdTotalMul" class="font-orbitron text-sm text-amber-300">×1.00</span>
+                </div>
+                <div class="flex flex-wrap justify-between gap-x-2 text-[10px] text-slate-400">
+                  <span>重力(<span id="bdGravVal">1.0x</span>): <strong id="bdGravMul" class="text-slate-200 font-orbitron">×1.00</strong></span>
+                  <span>グリッド: <strong id="bdGridMul" class="text-slate-200 font-orbitron">×1.00</strong></span>
+                  <span>予測: <strong id="bdPredMul" class="text-slate-200 font-orbitron">×1.00</strong></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右カラム：最終スコア・飛行統計・オンライン登録・アクションボタン -->
+          <div class="md:col-span-6 flex flex-col justify-between gap-2.5">
+            <!-- 最終スコア＆コメント -->
+            <div class="score-row-anim rounded-2xl bg-gradient-to-br from-slate-900/90 via-indigo-950/60 to-slate-900/90 border border-cyan-400/40 p-3 text-center" style="animation-delay: 0.52s;">
+              <div class="text-[10px] font-bold tracking-widest text-cyan-200 uppercase">FINAL SCORE</div>
+              <div class="my-0.5">
+                <span id="bdFinalScore" class="font-orbitron text-3xl sm:text-4xl font-black bg-gradient-to-r from-amber-300 via-yellow-200 to-cyan-300 bg-clip-text text-transparent">0</span>
+                <span class="font-orbitron text-xs font-bold text-slate-400 ml-1">pts</span>
+              </div>
+              <p id="clearSub" class="text-[11px] text-slate-300 truncate">見事な重力コントロールでした！</p>
+
+              <!-- 飛行統計ミニバー -->
+              <div class="grid grid-cols-3 gap-1.5 mt-2 text-[11px]">
+                <div class="rounded-lg bg-slate-950/70 border border-slate-800 py-1 px-1.5">
+                  <div class="text-[9px] text-slate-400">発射</div>
+                  <div id="resShots" class="font-orbitron font-bold text-cyan-300">1回</div>
+                </div>
+                <div class="rounded-lg bg-slate-950/70 border border-slate-800 py-1 px-1.5">
+                  <div class="text-[9px] text-slate-400">時間</div>
+                  <div id="resTime" class="font-orbitron font-bold text-fuchsia-300">3.2s</div>
+                </div>
+                <div class="rounded-lg bg-slate-950/70 border border-slate-800 py-1 px-1.5">
+                  <div class="text-[9px] text-slate-400">距離</div>
+                  <div id="resDist" class="font-orbitron font-bold text-amber-300">1240km</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- オンラインランキング登録ボックス（STAGE 1〜5のみ表示） -->
+            <div id="onlineSubmitBox" class="rounded-2xl bg-gradient-to-r from-amber-950/50 via-slate-900/90 to-cyan-950/50 border border-amber-400/40 p-2.5 text-left">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-[11px] font-bold text-amber-300 flex items-center gap-1">
+                  <span>🏆</span> オンラインランキング登録
+                </span>
+                <span id="submitStatusText" class="text-[10px] text-slate-400">ニックネームを入力</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <input
+                  id="playerNameInput"
+                  type="text"
+                  maxlength="12"
+                  placeholder="名前 (12文字まで)"
+                  class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-slate-950/90 border border-slate-600/80 focus:border-cyan-400 focus:outline-none text-xs font-bold text-white placeholder-slate-500"
+                />
+                <button id="submitScoreBtn" class="game-btn active-amber px-3 py-1.5 rounded-xl font-bold text-xs whitespace-nowrap shrink-0">
+                  登録する
+                </button>
+              </div>
+            </div>
+
+            <!-- 操作ボタン -->
+            <div class="flex items-center gap-2">
+              <button id="clearRetryBtn" class="game-btn px-3 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-slate-100 flex-1">
+                もう一度挑戦
+              </button>
+              <button id="clearNextBtn" class="game-btn primary-cta px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex-1">
+                次のステージへ →
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -1128,6 +1145,7 @@
       const toastMsg = document.getElementById('toastMsg');
 
       const clearOverlay = document.getElementById('clearOverlay');
+      const closeClearBtn = document.getElementById('closeClearBtn');
       const newRecordBadge = document.getElementById('newRecordBadge');
       const clearTitle = document.getElementById('clearTitle');
       const clearSub = document.getElementById('clearSub');
@@ -1466,7 +1484,7 @@
 
         if (rows.length === 0) {
           rankingListBody.innerHTML = `
-            <div class="py-12 text-center text-slate-400 text-xs sm:text-sm">
+            <div class="py-10 text-center text-slate-400 text-xs sm:text-sm">
               まだ記録がありません。<br>最初のチャンピオンを目指そう！
             </div>
           `;
@@ -1476,10 +1494,21 @@
         const medals = ['🥇', '🥈', '🥉'];
         const myName = state.playerName.trim();
 
-        rankingListBody.innerHTML = rows.map((row, idx) => {
+        const renderRowCard = (row, idx) => {
+          if (!row) {
+            return `
+              <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl border border-slate-800/50 bg-slate-950/25 opacity-45">
+                <div class="flex items-center gap-2">
+                  <div class="w-6 text-center font-orbitron font-bold text-[11px] text-slate-500">#${idx + 1}</div>
+                  <div class="text-[11px] text-slate-500">---</div>
+                </div>
+                <div class="font-orbitron text-[11px] text-slate-600">- pts</div>
+              </div>
+            `;
+          }
           const rankLabel = idx < 3
-            ? `<span class="text-lg leading-none">${medals[idx]}</span>`
-            : `<span class="font-orbitron font-bold text-xs text-slate-400">#${idx + 1}</span>`;
+            ? `<span class="text-base leading-none">${medals[idx]}</span>`
+            : `<span class="font-orbitron font-bold text-[11px] text-slate-400">#${idx + 1}</span>`;
           const isMe = myName && row.name === myName;
           const rowCls = isMe
             ? 'bg-cyan-950/75 border-cyan-400/60 shadow-md shadow-cyan-500/10'
@@ -1489,27 +1518,42 @@
 
           const scoreVal = tab === 'total' ? row.totalScore : row.score;
           const subMeta = tab === 'total'
-            ? `<span class="text-[11px] text-emerald-300 font-semibold">${row.clearedStages} / 5 ステージ制覇</span>`
-            : `<span class="text-[11px] text-slate-400 font-orbitron">×${Number(row.multiplier || 1).toFixed(2)} / ${Number(row.distance || 0).toLocaleString()}km</span>`;
+            ? `<span class="text-[10px] text-emerald-300 font-semibold">${row.clearedStages}/5 制覇</span>`
+            : `<span class="text-[10px] text-slate-400 font-orbitron">×${Number(row.multiplier || 1).toFixed(2)} / ${Number(row.distance || 0).toLocaleString()}km</span>`;
 
           return `
-            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border ${rowCls}">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-7 text-center shrink-0">${rankLabel}</div>
-                <div class="min-w-0">
-                  <div class="font-bold text-xs sm:text-sm ${isMe ? 'text-cyan-200' : 'text-white'} truncate">
-                    ${escapeHtml(row.name)}${isMe ? ' <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 ml-1">YOU</span>' : ''}
+            <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl border ${rowCls}">
+              <div class="flex items-center gap-2 min-w-0">
+                <div class="w-6 text-center shrink-0">${rankLabel}</div>
+                <div class="min-w-0 leading-tight">
+                  <div class="font-bold text-xs ${isMe ? 'text-cyan-200' : 'text-white'} truncate">
+                    ${escapeHtml(row.name)}${isMe ? ' <span class="text-[9px] px-1 py-0.5 rounded bg-cyan-500/20 text-cyan-300 ml-0.5">YOU</span>' : ''}
                   </div>
                   ${subMeta}
                 </div>
               </div>
               <div class="text-right shrink-0">
-                <span class="font-orbitron font-black text-sm sm:text-base ${idx === 0 ? 'text-amber-300' : 'text-cyan-200'}">${Number(scoreVal || 0).toLocaleString()}</span>
-                <span class="font-orbitron text-[10px] text-slate-400 ml-0.5">pts</span>
+                <span class="font-orbitron font-black text-xs sm:text-sm ${idx === 0 ? 'text-amber-300' : 'text-cyan-200'}">${Number(scoreVal || 0).toLocaleString()}</span>
+                <span class="font-orbitron text-[9px] text-slate-400 ml-0.5">pts</span>
               </div>
             </div>
           `;
-        }).join('');
+        };
+
+        // 1〜5位を左列、6〜10位を右列に配置してスクロールなしで10件すべて表示
+        const leftCol = [];
+        const rightCol = [];
+        for (let i = 0; i < 5; i++) {
+          leftCol.push(renderRowCard(rows[i], i));
+          rightCol.push(renderRowCard(rows[i + 5], i + 5));
+        }
+
+        rankingListBody.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-1.5 sm:gap-2">
+            <div class="space-y-1.5">${leftCol.join('')}</div>
+            <div class="space-y-1.5">${rightCol.join('')}</div>
+          </div>
+        `;
       }
 
       function openRankingModal(initialTab = null) {
@@ -1679,6 +1723,8 @@
 
         clearOverlay.classList.add('hidden');
         floatingHint.textContent = st.hint;
+        // 自由実験モード時はツールパレットと重ならないよう上部ヒントを非表示
+        floatingHint.classList.toggle('hidden', Boolean(st.isSandbox));
         floatingHint.classList.remove('opacity-0');
         sandboxPalette.classList.toggle('hidden', !st.isSandbox);
 
@@ -1714,7 +1760,9 @@
 
         setSettingsLocked(false);
         liveFlightHud.classList.add('hidden');
-        floatingHint.classList.remove('opacity-0');
+        if (!STAGES[state.stageIdx].isSandbox) {
+          floatingHint.classList.remove('opacity-0');
+        }
         updateStatsUI();
       }
 
@@ -2243,6 +2291,9 @@
       openRankingBtn.addEventListener('click', () => openRankingModal());
       closeRankingBtn.addEventListener('click', () => rankingOverlay.classList.add('hidden'));
       okRankingBtn.addEventListener('click', () => rankingOverlay.classList.add('hidden'));
+      rankingOverlay.addEventListener('click', (ev) => {
+        if (ev.target === rankingOverlay) rankingOverlay.classList.add('hidden');
+      });
       refreshRankingBtn.addEventListener('click', () => fetchRankings(true));
 
       rankingTabButtons.forEach(btn => {
@@ -2321,35 +2372,35 @@
       scoreHelpBtn.addEventListener('click', () => scoreHelpOverlay.classList.remove('hidden'));
       closeScoreHelpBtn.addEventListener('click', () => scoreHelpOverlay.classList.add('hidden'));
       okScoreHelpBtn.addEventListener('click', () => scoreHelpOverlay.classList.add('hidden'));
+      scoreHelpOverlay.addEventListener('click', (ev) => {
+        if (ev.target === scoreHelpOverlay) scoreHelpOverlay.classList.add('hidden');
+      });
 
-      // 全画面切替（PC/AndroidはFullscreen API、iPad Safariはホーム画面追加を案内）
-      fullscreenBtn.addEventListener('click', async () => {
+      // 全画面切替ボタン（PC/Android対応＋iPad向け案内）
+      fullscreenBtn.addEventListener('click', () => {
         const docEl = document.documentElement;
-        const isFs = document.fullscreenElement || document.webkitFullscreenElement;
-        try {
-          if (!isFs) {
-            if (docEl.requestFullscreen) {
-              await docEl.requestFullscreen();
-            } else if (docEl.webkitRequestFullscreen) {
-              await docEl.webkitRequestFullscreen();
-            } else {
-              showToast('iPadはSafariの共有ボタン →「ホーム画面に追加」で完全全画面になります！', 'border-cyan-400/70');
-              return;
-            }
+        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+          const req = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+          if (req) {
+            req.call(docEl).catch(() => {
+              showToast('iPadはSafariの「共有→ホーム画面に追加」で完全全画面になります', 'border-cyan-400/70');
+            });
           } else {
-            if (document.exitFullscreen) {
-              await document.exitFullscreen();
-            } else if (document.webkitExitFullscreen) {
-              await document.webkitExitFullscreen();
-            }
+            showToast('iPadはSafariの「共有→ホーム画面に追加」で完全全画面になります', 'border-cyan-400/70');
           }
-        } catch (_) {
-          showToast('iPadはSafariの共有ボタン →「ホーム画面に追加」で完全全画面になります！', 'border-cyan-400/70');
+        } else {
+          const exit = document.exitFullscreen || document.webkitExitFullscreen;
+          if (exit) exit.call(document);
         }
-        setTimeout(resizeCanvas, 120);
       });
 
       clearRetryBtn.addEventListener('click', () => {
+        clearOverlay.classList.add('hidden');
+        state.shots = 0;
+        resetEarthForShot();
+      });
+
+      closeClearBtn.addEventListener('click', () => {
         clearOverlay.classList.add('hidden');
         state.shots = 0;
         resetEarthForShot();
@@ -2364,6 +2415,16 @@
       window.addEventListener('keydown', (ev) => {
         // ニックネーム入力中やホーム画面表示中のキー誤爆を防止
         if (ev.target && (ev.target.tagName === 'INPUT' || ev.target.tagName === 'TEXTAREA')) return;
+        if (ev.key === 'Escape') {
+          if (!rankingOverlay.classList.contains('hidden')) {
+            rankingOverlay.classList.add('hidden');
+            return;
+          }
+          if (!scoreHelpOverlay.classList.contains('hidden')) {
+            scoreHelpOverlay.classList.add('hidden');
+            return;
+          }
+        }
         if (!homeOverlay.classList.contains('hidden')) return;
         if (ev.key === 'r' || ev.key === 'R') {
           clearOverlay.classList.add('hidden');
