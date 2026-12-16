@@ -137,6 +137,12 @@
       transform: scale(1.18);
     }
 
+    input[type="range"].gravity-slider:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      filter: grayscale(0.4);
+    }
+
     /* キャンバスラッパー */
     #canvas-wrapper {
       position: relative;
@@ -236,6 +242,7 @@
     <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm shrink-0">
       <!-- リアルタイム総合チャレンジ倍率バッジ -->
       <div id="multiplierBadge" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-950/90 via-indigo-950/90 to-fuchsia-950/90 border border-cyan-400/60 shadow-lg shadow-cyan-500/20">
+        <span id="lockIcon" class="hidden text-xs leading-none" title="飛行中のため倍率ロック中">🔒</span>
         <span class="font-orbitron text-[10px] sm:text-xs font-bold tracking-wider text-cyan-200">SCORE</span>
         <span id="liveMultiplierEl" class="font-orbitron font-black text-sm sm:text-base text-amber-300">x1.00</span>
       </div>
@@ -1016,6 +1023,7 @@
       const bounceCountEl = document.getElementById('bounceCountEl');
 
       const multiplierBadge = document.getElementById('multiplierBadge');
+      const lockIcon = document.getElementById('lockIcon');
       const liveMultiplierEl = document.getElementById('liveMultiplierEl');
       const stageBestEl = document.getElementById('stageBestEl');
       const totalScoreEl = document.getElementById('totalScoreEl');
@@ -1115,6 +1123,7 @@
         distancePx: 0,
         orbitCount: 0,
         flightTime: 0,
+        lockedSettings: null,
         highScores: {},
         // オンラインランキング用状態
         playerName: '',
@@ -1185,6 +1194,36 @@
         return +(getGravityMultiplier() * getGridMultiplier() * getPredictMultiplier()).toFixed(2);
       }
 
+      // 発射後の設定・倍率ロック制御（自由実験モードは常に変更可能）
+      function isSettingsLocked() {
+        const st = STAGES[state.stageIdx];
+        if (st && st.isSandbox) return false;
+        return state.phase !== 'aiming';
+      }
+
+      function setSettingsLocked(locked) {
+        const st = STAGES[state.stageIdx];
+        const effectiveLock = Boolean(locked) && !(st && st.isSandbox);
+
+        gravitySlider.disabled = effectiveLock;
+        toggleGridBtn.disabled = effectiveLock;
+        predictButtons.forEach(btn => { btn.disabled = effectiveLock; });
+        lockIcon.classList.toggle('hidden', !effectiveLock);
+
+        if (effectiveLock) {
+          // 発射時点の設定と倍率を確定スナップショットとして保存
+          state.lockedSettings = {
+            gravityScale: state.gravityScale,
+            gravMul: getGravityMultiplier(),
+            gridMul: getGridMultiplier(),
+            predMul: getPredictMultiplier(),
+            totalMul: getTotalMultiplier()
+          };
+        } else {
+          state.lockedSettings = null;
+        }
+      }
+
       function updateMultiplierUI(animate = true) {
         const gMul = getGravityMultiplier();
         const grMul = getGridMultiplier();
@@ -1218,7 +1257,7 @@
         const bouncePts = state.bounceScore;
         const slingPts = state.slingshotScore;
         const subtotal = basePts + oneShotPts + distPts + orbitPts + bouncePts + slingPts;
-        const totalMul = getTotalMultiplier();
+        const totalMul = state.lockedSettings ? state.lockedSettings.totalMul : getTotalMultiplier();
         const finalScore = Math.round(subtotal * totalMul);
         return { basePts, oneShotPts, distPts, orbitPts, bouncePts, slingPts, subtotal, totalMul, finalScore };
       }
@@ -1617,6 +1656,7 @@
         state.drag.active = false;
         state.bodies.forEach(b => { b.lastSlingTime = -10; });
 
+        setSettingsLocked(false);
         liveFlightHud.classList.add('hidden');
         floatingHint.classList.remove('opacity-0');
         updateStatsUI();
@@ -1963,10 +2003,11 @@
         bdSubtotalPts.textContent = `${bd.subtotal.toLocaleString()} pts`;
 
         bdTotalMul.textContent = `×${bd.totalMul.toFixed(2)}`;
-        bdGravVal.textContent = `${state.gravityScale.toFixed(1)}x`;
-        bdGravMul.textContent = `×${getGravityMultiplier().toFixed(2)}`;
-        bdGridMul.textContent = `×${getGridMultiplier().toFixed(2)}`;
-        bdPredMul.textContent = `×${getPredictMultiplier().toFixed(2)}`;
+        const snap = state.lockedSettings;
+        bdGravVal.textContent = `${(snap ? snap.gravityScale : state.gravityScale).toFixed(1)}x`;
+        bdGravMul.textContent = `×${(snap ? snap.gravMul : getGravityMultiplier()).toFixed(2)}`;
+        bdGridMul.textContent = `×${(snap ? snap.gridMul : getGridMultiplier()).toFixed(2)}`;
+        bdPredMul.textContent = `×${(snap ? snap.predMul : getPredictMultiplier()).toFixed(2)}`;
 
         resShots.textContent = `${state.shots}回`;
         resTime.textContent = `${state.flightTime.toFixed(1)}s`;
@@ -2093,6 +2134,7 @@
           state.earth.vy = state.drag.vy;
           state.shots++;
           state.phase = 'flying';
+          setSettingsLocked(true);
           floatingHint.classList.add('opacity-0');
           liveFlightHud.classList.remove('hidden');
           updateLiveFlightHud();
@@ -2157,11 +2199,13 @@
       });
 
       gravitySlider.addEventListener('input', () => {
+        if (isSettingsLocked()) return;
         state.gravityScale = parseFloat(gravitySlider.value);
         updateMultiplierUI(true);
       });
 
       toggleGridBtn.addEventListener('click', () => {
+        if (isSettingsLocked()) return;
         state.showGrid = !state.showGrid;
         toggleGridBtn.classList.toggle('active', state.showGrid);
         toggleGridBtn.querySelector('span').textContent = state.showGrid ? '🕸️ グリッド: ON' : '🕸️ グリッド: OFF';
@@ -2170,6 +2214,7 @@
 
       predictButtons.forEach(btn => {
         btn.addEventListener('click', () => {
+          if (isSettingsLocked()) return;
           state.predictMode = btn.dataset.predict;
           predictButtons.forEach(b => b.classList.toggle('active', b === btn));
           updateMultiplierUI(true);
