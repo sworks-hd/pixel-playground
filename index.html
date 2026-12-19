@@ -509,41 +509,43 @@
     <!-- ==================== オンラインランキングモーダル（2カラム・ノー・スクロール） ==================== -->
     <div id="rankingOverlay" class="hidden absolute inset-0 z-40 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-2.5 sm:p-4 overflow-hidden">
       <div class="sf-panel animate-pop rounded-3xl p-3.5 sm:p-5 max-w-3xl w-full max-h-full border-amber-400/50 shadow-2xl flex flex-col">
-        <!-- ヘッダー＋タブを1行に集約して縦幅を節約 -->
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 shrink-0">
-          <div class="flex items-center gap-2">
-            <span class="text-lg sm:text-xl">🏆</span>
-            <div>
-              <h2 class="text-sm sm:text-base font-black text-white leading-tight">オンラインランキング TOP 10</h2>
+        <!-- 1段目：タイトル＆更新・閉じる（固定位置） -->
+        <div class="flex items-center justify-between gap-2 mb-2 shrink-0">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-lg sm:text-xl shrink-0">🏆</span>
+            <div class="min-w-0">
+              <h2 class="text-sm sm:text-base font-black text-white leading-tight truncate">オンラインランキング TOP 10</h2>
               <p id="rankingUpdatedAt" class="text-[10px] sm:text-[11px] text-slate-400">読み込み中...</p>
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-1.5">
-            <div id="rankingCategoryBar" class="flex items-center gap-1 bg-slate-950/70 p-0.5 rounded-xl border border-slate-700/70">
-              <button type="button" data-rcat="normal" class="rcat-btn game-btn active px-2 py-1 rounded-lg text-[11px] font-extrabold whitespace-nowrap">🌍 表</button>
-              <button type="button" data-rcat="ex" class="rcat-btn game-btn px-2 py-1 rounded-lg text-[11px] font-extrabold whitespace-nowrap text-fuchsia-200">🌌 裏(EX)</button>
-              <button type="button" data-rcat="daily" class="rcat-btn game-btn px-2 py-1 rounded-lg text-[11px] font-extrabold whitespace-nowrap text-amber-200">📅 デイリー</button>
-            </div>
-            <div id="rankingTabs" class="flex items-center gap-1 overflow-x-auto no-scrollbar">
-              <button data-rtab="total" data-rcat-group="normal" class="rtab-btn game-btn active-amber px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap">👑 総合</button>
-              <button data-rtab="1" data-rcat-group="normal" class="rtab-btn game-btn px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap">ST 1</button>
-              <button data-rtab="2" data-rcat-group="normal" class="rtab-btn game-btn px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap">ST 2</button>
-              <button data-rtab="3" data-rcat-group="normal" class="rtab-btn game-btn px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap">ST 3</button>
-              <button data-rtab="4" data-rcat-group="normal" class="rtab-btn game-btn px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap">ST 4</button>
-              <button data-rtab="5" data-rcat-group="normal" class="rtab-btn game-btn px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap">ST 5</button>
-              <button data-rtab="exTotal" data-rcat-group="ex" class="rtab-btn hidden game-btn px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap">👑 裏総合</button>
-              <button data-rtab="11" data-rcat-group="ex" class="rtab-btn hidden game-btn px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap">EX 1</button>
-              <button data-rtab="12" data-rcat-group="ex" class="rtab-btn hidden game-btn px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap">EX 2</button>
-              <button data-rtab="13" data-rcat-group="ex" class="rtab-btn hidden game-btn px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap">EX 3</button>
-              <button data-rtab="14" data-rcat-group="ex" class="rtab-btn hidden game-btn px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap">EX 4</button>
-              <button data-rtab="15" data-rcat-group="ex" class="rtab-btn hidden game-btn px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap">EX 5</button>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-1.5">
+          <div class="flex items-center gap-1.5 shrink-0">
             <button id="refreshRankingBtn" class="game-btn px-2.5 py-1 rounded-xl text-xs font-bold text-cyan-200" title="最新データに更新">🔄 更新</button>
             <button id="closeRankingBtn" class="game-btn px-2.5 py-1 rounded-xl text-xs font-bold text-slate-200">✕</button>
+          </div>
+        </div>
+
+        <!-- 2段目：カテゴリ切替（左端固定）＋ステージタブ（固定高さ） -->
+        <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 mb-2.5 min-h-[36px] shrink-0">
+          <div id="rankingCategoryBar" class="flex items-center gap-1 bg-slate-950/70 p-0.5 rounded-xl border border-slate-700/70 shrink-0">
+            <button type="button" data-rcat="normal" class="rcat-btn game-btn active px-2.5 py-1 rounded-lg text-[11px] font-extrabold whitespace-nowrap">🌍 表</button>
+            <button type="button" data-rcat="ex" class="rcat-btn game-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold whitespace-nowrap text-fuchsia-200">🌌 裏(EX)</button>
+            <button type="button" data-rcat="daily" class="rcat-btn game-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold whitespace-nowrap text-amber-200">📅 デイリー</button>
+          </div>
+          <div id="rankingTabs" class="flex items-center sm:justify-end gap-1 overflow-x-auto no-scrollbar min-w-0 flex-1">
+            <button data-rtab="total" data-rcat-group="normal" class="rtab-btn game-btn active-amber px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap">👑 総合</button>
+            <button data-rtab="1" data-rcat-group="normal" class="rtab-btn game-btn px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap">ST 1</button>
+            <button data-rtab="2" data-rcat-group="normal" class="rtab-btn game-btn px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap">ST 2</button>
+            <button data-rtab="3" data-rcat-group="normal" class="rtab-btn game-btn px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap">ST 3</button>
+            <button data-rtab="4" data-rcat-group="normal" class="rtab-btn game-btn px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap">ST 4</button>
+            <button data-rtab="5" data-rcat-group="normal" class="rtab-btn game-btn px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap">ST 5</button>
+            <button data-rtab="exTotal" data-rcat-group="ex" class="rtab-btn hidden game-btn px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap">👑 裏総合</button>
+            <button data-rtab="11" data-rcat-group="ex" class="rtab-btn hidden game-btn px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap">EX 1</button>
+            <button data-rtab="12" data-rcat-group="ex" class="rtab-btn hidden game-btn px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap">EX 2</button>
+            <button data-rtab="13" data-rcat-group="ex" class="rtab-btn hidden game-btn px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap">EX 3</button>
+            <button data-rtab="14" data-rcat-group="ex" class="rtab-btn hidden game-btn px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap">EX 4</button>
+            <button data-rtab="15" data-rcat-group="ex" class="rtab-btn hidden game-btn px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap">EX 5</button>
+            <span id="rankingDailyHint" class="hidden text-[11px] font-bold text-amber-200/90 px-2.5 py-1 rounded-xl bg-amber-950/50 border border-amber-400/30 whitespace-nowrap">📅 本日のデイリー宇宙（毎日0時リセット）</span>
           </div>
         </div>
 
@@ -552,8 +554,8 @@
           ⚠️ 現在 <strong>GAS_API_URL</strong> が未設定のためローカル表示モードです。
         </div>
 
-        <!-- ランキングリスト表示領域（左：1〜5位 / 右：6〜10位の2カラム表示） -->
-        <div id="rankingListBody" class="rounded-2xl bg-slate-900/80 border border-slate-700/80 p-2 sm:p-2.5">
+        <!-- ランキングリスト表示領域（固定高さでタブ切替時の上下ズレを防止） -->
+        <div id="rankingListBody" class="rounded-2xl bg-slate-900/80 border border-slate-700/80 p-2 sm:p-2.5 h-[270px] sm:h-[260px] overflow-y-auto">
           <!-- JSで動的描画 -->
         </div>
 
@@ -763,6 +765,37 @@
               </button>
             </div>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- リプレイ動画保存・共有モーダル（iPad写真アプリ保存＆プレビュー対応） -->
+    <div id="videoSaveOverlay" class="hidden absolute inset-0 z-50 flex items-center justify-center bg-slate-950/85 backdrop-blur-sm p-2.5 sm:p-4 overflow-hidden">
+      <div class="sf-panel animate-pop rounded-3xl p-4 sm:p-5 max-w-lg w-full max-h-full overflow-y-auto border-emerald-400/60 shadow-2xl">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <h2 class="text-base sm:text-lg font-black text-white flex items-center gap-2">
+            <span>🎬</span>
+            <span>リプレイ動画が完成しました！</span>
+          </h2>
+          <button id="closeVideoSaveBtn" type="button" class="game-btn px-2.5 py-1 rounded-xl text-xs font-bold text-slate-200">✕</button>
+        </div>
+
+        <div class="rounded-2xl overflow-hidden bg-slate-950 border border-slate-700/80 mb-3">
+          <video id="videoPreviewEl" controls playsinline muted autoplay loop class="w-full max-h-56 object-contain bg-black"></video>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
+          <button id="shareVideoBtn" type="button" class="game-btn primary-cta px-3 py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap">
+            📲 写真に保存 / 共有
+          </button>
+          <button id="downloadVideoBtn" type="button" class="game-btn px-3 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-emerald-200 border-emerald-400/50 whitespace-nowrap">
+            💾 ファイルとして保存
+          </button>
+        </div>
+
+        <div class="rounded-2xl bg-slate-900/85 border border-slate-700/75 p-2.5 text-[11px] text-slate-300 leading-relaxed space-y-1">
+          <div><strong class="text-cyan-300">📱 iPad / iPhoneで「写真」アプリに入れる方法：</strong>上の<strong>「📲 写真に保存 / 共有」</strong>をタップ → メニューの<strong>「ビデオを保存」</strong>を選ぶとカメラロールに保存されます（LINEやAirDrop送信もここから可能）。</div>
+          <div><strong class="text-slate-400">📂 「ファイルとして保存」の保存先：</strong>iPadのSafariでは画面右上の <strong>↓</strong> アイコン、または<strong>「ファイル」アプリ →「ダウンロード」</strong>フォルダに保存されます。</div>
         </div>
       </div>
     </div>
@@ -1595,6 +1628,11 @@
       const clearNextBtn = document.getElementById('clearNextBtn');
       const clearReplayBtn = document.getElementById('clearReplayBtn');
       const clearSaveVideoBtn = document.getElementById('clearSaveVideoBtn');
+      const videoSaveOverlay = document.getElementById('videoSaveOverlay');
+      const videoPreviewEl = document.getElementById('videoPreviewEl');
+      const shareVideoBtn = document.getElementById('shareVideoBtn');
+      const downloadVideoBtn = document.getElementById('downloadVideoBtn');
+      const closeVideoSaveBtn = document.getElementById('closeVideoSaveBtn');
       const replayHud = document.getElementById('replayHud');
       const replayHudLabel = document.getElementById('replayHudLabel');
       const replaySpeed1Btn = document.getElementById('replaySpeed1Btn');
@@ -1674,6 +1712,7 @@
         recordingMime: '',
         recordingAborted: false,
         recordingTailActive: false,
+        lastRecordedVideo: null,
         // アニメーション・物理
         time: 0,
         shake: 0,
@@ -2289,24 +2328,68 @@
             const safeStage = (st.shortName || 'stage').replace(/[^a-zA-Z0-9_-]/g, '_');
             const filename = `gravity_shot_${safeStage}_${bd.finalScore}pts.${ext}`;
 
+            if (state.lastRecordedVideo && state.lastRecordedVideo.url) {
+              try { URL.revokeObjectURL(state.lastRecordedVideo.url); } catch (_) {}
+            }
             const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = filename;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            setTimeout(() => URL.revokeObjectURL(url), 15000);
-            showToast(`🎬 動画を保存しました (${ext.toUpperCase()})`, 'border-emerald-400/70');
+            state.lastRecordedVideo = { blob, url, filename, ext, mime: outMime };
+            openVideoSaveModal();
           };
 
           recorder.start(); // チャンク細切れによるフレーム落ちを防ぎ最後まで滑らかに録画
-          showToast('🎬 2倍速で録画開始…ゴール後に自動保存します', 'border-emerald-400/70');
+          showToast('🎬 2倍速で録画開始…ゴール後に保存画面が開きます', 'border-emerald-400/70');
         } catch (err) {
           state.isRecording = false;
           state.mediaRecorder = null;
           showToast('録画の開始に失敗しました', 'border-rose-400/70');
         }
+      }
+
+      function openVideoSaveModal() {
+        const v = state.lastRecordedVideo;
+        if (!v) return;
+        videoPreviewEl.src = v.url;
+        videoPreviewEl.play().catch(() => {});
+        const canNativeShare = Boolean(typeof navigator !== 'undefined' && navigator.share && typeof File !== 'undefined');
+        shareVideoBtn.classList.toggle('hidden', !canNativeShare);
+        videoSaveOverlay.classList.remove('hidden');
+      }
+
+      function closeVideoSaveModal() {
+        videoSaveOverlay.classList.add('hidden');
+        try { videoPreviewEl.pause(); } catch (_) {}
+      }
+
+      async function shareRecordedVideo() {
+        const v = state.lastRecordedVideo;
+        if (!v) return;
+        try {
+          const file = new File([v.blob], v.filename, { type: v.mime });
+          if (navigator.canShare && !navigator.canShare({ files: [file] })) {
+            downloadRecordedVideo();
+            return;
+          }
+          await navigator.share({
+            files: [file],
+            title: 'GRAVITY SHOT リプレイ動画'
+          });
+          showToast('📲 共有メニューを完了しました', 'border-emerald-400/70');
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+          downloadRecordedVideo();
+        }
+      }
+
+      function downloadRecordedVideo() {
+        const v = state.lastRecordedVideo;
+        if (!v) return;
+        const a = document.createElement('a');
+        a.href = v.url;
+        a.download = v.filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast(`💾 ダウンロード完了（iPadは「ファイル」→「ダウンロード」に保存）`, 'border-emerald-400/70');
       }
 
       function openRankingModal(initialTab = null) {
@@ -2332,6 +2415,8 @@
       }
 
       function updateRankingTabUI() {
+        const dailyHintEl = document.getElementById('rankingDailyHint');
+        if (dailyHintEl) dailyHintEl.classList.toggle('hidden', state.rankingCategory !== 'daily');
         rankingCatButtons.forEach(btn => {
           const isAct = btn.dataset.rcat === state.rankingCategory;
           btn.classList.remove('active', 'active-magenta', 'active-amber');
@@ -3422,6 +3507,18 @@
 
       clearSaveVideoBtn.addEventListener('click', () => {
         startVideoRecordingReplay();
+      });
+      shareVideoBtn.addEventListener('click', () => {
+        shareRecordedVideo();
+      });
+      downloadVideoBtn.addEventListener('click', () => {
+        downloadRecordedVideo();
+      });
+      closeVideoSaveBtn.addEventListener('click', () => {
+        closeVideoSaveModal();
+      });
+      videoSaveOverlay.addEventListener('click', (ev) => {
+        if (ev.target === videoSaveOverlay) closeVideoSaveModal();
       });
 
       clearReplayBtn.addEventListener('click', () => {
