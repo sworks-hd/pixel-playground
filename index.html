@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="GRAVITY SHOT" />
   <title>GRAVITY SHOT - 時空ビリヤード</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+JP:wght@400;700;900&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet" />
@@ -226,11 +226,6 @@
   <header class="sf-panel mx-2 mt-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-2xl flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 z-20 shrink-0">
     <!-- タイトル＆現在ステージ -->
     <div class="flex items-center gap-2 sm:gap-3 min-w-0">
-      <button id="homeBtn" class="game-btn px-2.5 py-1.5 rounded-xl text-xs font-bold text-cyan-200 flex items-center gap-1 shrink-0" title="ホーム画面に戻る">
-        <span>🏠</span>
-        <span class="hidden sm:inline">ホーム</span>
-      </button>
-
       <div class="flex items-center gap-2 shrink-0">
         <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-cyan-400 via-blue-500 to-fuchsia-500 flex items-center justify-center shadow-lg shadow-cyan-500/30">
           <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -247,7 +242,14 @@
         </div>
       </div>
 
+      <button id="homeBtn" class="game-btn px-2.5 py-1.5 rounded-xl text-xs font-bold text-cyan-200 flex items-center gap-1 shrink-0" title="ホーム画面に戻る">
+        <span>🏠</span>
+        <span class="hidden sm:inline">ホーム</span>
+      </button>
+
       <!-- ステージ切替ボタン群 -->
+      <button id="universeToggleBtn" type="button" class="game-btn px-2.5 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap border-fuchsia-400/50 text-fuchsia-200 shrink-0" title="表宇宙と裏宇宙(EX)を切り替え">🌌 裏宇宙へ</button>
+      <button id="dailyModeBtn" type="button" class="game-btn px-2.5 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap border-amber-400/50 text-amber-200 shrink-0" title="毎日0時(JST)更新の日替わりステージ">📅 デイリー</button>
       <nav id="stageNav" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5" aria-label="ステージ選択">
         <!-- JSで動的生成 -->
       </nav>
@@ -330,6 +332,30 @@
           <span class="font-orbitron text-[10px] font-bold text-cyan-200/70">km</span>
         </div>
       </div>
+      <div id="liveFuelBox" class="hidden flex items-center gap-2.5 pl-3 border-l border-slate-700/80">
+        <div class="text-center min-w-[72px]">
+          <div class="text-[10px] font-bold tracking-wider text-emerald-300/90 uppercase">FUEL</div>
+          <div class="font-orbitron font-black text-sm sm:text-base text-emerald-300 leading-tight"><span id="liveFuelVal">3.0</span><span class="text-[10px] ml-0.5">s</span></div>
+          <div class="w-16 h-1.5 bg-slate-800 rounded-full overflow-hidden mt-1">
+            <div id="liveFuelBar" class="h-full bg-gradient-to-r from-emerald-400 to-cyan-300 transition-all duration-75" style="width: 100%;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- リプレイ再生コントロールバー（リプレイ中のみ表示） -->
+    <div id="replayHud" class="hidden absolute bottom-4 left-1/2 -translate-x-1/2 z-20 px-3 sm:px-4 py-2 rounded-2xl bg-slate-950/90 border border-fuchsia-400/70 shadow-xl shadow-fuchsia-500/20 backdrop-blur-md flex flex-wrap items-center justify-center gap-2 text-xs">
+      <span class="inline-flex items-center gap-1.5 font-bold text-fuchsia-300">
+        <span class="w-2 h-2 rounded-full bg-fuchsia-400 animate-pulse"></span>
+        <span id="replayHudLabel">REPLAY</span>
+      </span>
+      <div class="flex items-center gap-1">
+        <button id="replaySpeed1Btn" type="button" class="game-btn active px-2 py-1 rounded-lg font-orbitron text-[11px] font-bold">1x</button>
+        <button id="replaySpeed2Btn" type="button" class="game-btn px-2 py-1 rounded-lg font-orbitron text-[11px] font-bold text-slate-200">2x</button>
+        <button id="replaySpeed4Btn" type="button" class="game-btn px-2 py-1 rounded-lg font-orbitron text-[11px] font-bold text-slate-200">4x</button>
+      </div>
+      <button id="replayRestartBtn" type="button" class="game-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-cyan-200">↻ もう一度</button>
+      <button id="replayExitBtn" type="button" class="game-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-rose-200">✕ 終了</button>
     </div>
 
     <!-- 右上の常時確認用・コンパクト倍率内訳ピル -->
@@ -422,7 +448,11 @@
             <!-- クイックステージ選択グリッド -->
             <div class="text-left">
               <div class="flex items-center justify-between text-[11px] font-bold text-slate-400 px-1 mb-1.5">
-                <span>ステージを選んで直接スタート</span>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold text-slate-300">ステージ選択</span>
+                  <button id="homeUniverseToggleBtn" type="button" class="game-btn px-2 py-0.5 rounded-lg text-[10px] font-extrabold border-fuchsia-400/50 text-fuchsia-200">🌌 裏宇宙(EX)へ切替</button>
+                  <button id="homeDailyBtn" type="button" class="game-btn px-2 py-0.5 rounded-lg text-[10px] font-extrabold border-amber-400/50 text-amber-200">📅 今日のデイリー</button>
+                </div>
                 <span class="text-cyan-300/80">全5ステージ ＋ 自由実験</span>
               </div>
               <div id="homeStageGrid" class="grid grid-cols-3 gap-1.5 sm:gap-2">
@@ -430,27 +460,44 @@
               </div>
             </div>
 
-            <!-- 更新履歴（UPDATE LOG） -->
+            <!-- 更新履歴（UPDATE LOG：スクロール対応） -->
             <div class="rounded-2xl bg-slate-900/75 border border-slate-700/70 px-3 py-2 text-left">
               <div class="flex items-center justify-between mb-1">
                 <span class="font-orbitron text-[10px] font-bold tracking-wider text-cyan-300 flex items-center gap-1">
                   <span>✨</span>
                   <span>UPDATE LOG</span>
+                  <span class="text-[9px] font-sans font-normal text-slate-400 ml-1">↕ スクロール</span>
                 </span>
-                <span class="font-orbitron text-[10px] px-2 py-0.5 rounded-full bg-cyan-950/90 border border-cyan-500/40 text-cyan-200">v1.4</span>
+                <span class="font-orbitron text-[10px] px-2 py-0.5 rounded-full bg-fuchsia-950/90 border border-fuchsia-400/50 text-fuchsia-200">v2.0</span>
               </div>
-              <ul class="space-y-0.5 text-[10px] sm:text-[11px] text-slate-300 leading-snug">
+              <ul class="max-h-20 overflow-y-auto pr-1 space-y-1 text-[10px] sm:text-[11px] text-slate-300 leading-snug">
                 <li class="flex items-start gap-2">
-                  <span class="font-orbitron text-[10px] text-amber-300 shrink-0">12/16</span>
-                  <span class="truncate">クリア・ランキング・ルール画面も全画面ノー・スクロール化</span>
+                  <span class="font-orbitron text-[10px] text-yellow-300 shrink-0">12/19</span>
+                  <span>GRAZEボーナス・全リング制覇・ゴースト軌道・角度数値表示を追加</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="font-orbitron text-[10px] text-fuchsia-300 shrink-0">12/19</span>
+                  <span>裏宇宙(EX-1〜5：燃料3s＋斥力星・ワームホール・リング)追加</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="font-orbitron text-[10px] text-amber-300 shrink-0">12/19</span>
+                  <span>日替わり「デイリー宇宙」＆リプレイ動画保存(MP4/WebM)実装</span>
                 </li>
                 <li class="flex items-start gap-2">
                   <span class="font-orbitron text-[10px] text-cyan-300 shrink-0">12/16</span>
-                  <span class="truncate">iPad表示最適化＆発射後の倍率ロック機能を追加</span>
+                  <span>iPad表示最適化＆発射後の倍率ロック機能を追加</span>
                 </li>
                 <li class="flex items-start gap-2">
                   <span class="font-orbitron text-[10px] text-slate-400 shrink-0">12/15</span>
-                  <span class="truncate">オンラインランキング＆青天井スコア実装</span>
+                  <span>オンラインランキング＆青天井スコア実装</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="font-orbitron text-[10px] text-slate-400 shrink-0">12/14</span>
+                  <span>自由実験モード（惑星・ブラックホール配置）＆効果音実装</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="font-orbitron text-[10px] text-slate-500 shrink-0">12/13</span>
+                  <span>GRAVITY SHOT - 時空ビリヤード（STAGE 1〜5）公開</span>
                 </li>
               </ul>
             </div>
@@ -472,13 +519,26 @@
             </div>
           </div>
 
-          <div id="rankingTabs" class="flex items-center gap-1 overflow-x-auto no-scrollbar">
-            <button data-rtab="total" class="rtab-btn game-btn active-amber px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap">👑 総合</button>
-            <button data-rtab="1" class="rtab-btn game-btn px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap">ST 1</button>
-            <button data-rtab="2" class="rtab-btn game-btn px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap">ST 2</button>
-            <button data-rtab="3" class="rtab-btn game-btn px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap">ST 3</button>
-            <button data-rtab="4" class="rtab-btn game-btn px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap">ST 4</button>
-            <button data-rtab="5" class="rtab-btn game-btn px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap">ST 5</button>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <div id="rankingCategoryBar" class="flex items-center gap-1 bg-slate-950/70 p-0.5 rounded-xl border border-slate-700/70">
+              <button type="button" data-rcat="normal" class="rcat-btn game-btn active px-2 py-1 rounded-lg text-[11px] font-extrabold whitespace-nowrap">🌍 表</button>
+              <button type="button" data-rcat="ex" class="rcat-btn game-btn px-2 py-1 rounded-lg text-[11px] font-extrabold whitespace-nowrap text-fuchsia-200">🌌 裏(EX)</button>
+              <button type="button" data-rcat="daily" class="rcat-btn game-btn px-2 py-1 rounded-lg text-[11px] font-extrabold whitespace-nowrap text-amber-200">📅 デイリー</button>
+            </div>
+            <div id="rankingTabs" class="flex items-center gap-1 overflow-x-auto no-scrollbar">
+              <button data-rtab="total" data-rcat-group="normal" class="rtab-btn game-btn active-amber px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap">👑 総合</button>
+              <button data-rtab="1" data-rcat-group="normal" class="rtab-btn game-btn px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap">ST 1</button>
+              <button data-rtab="2" data-rcat-group="normal" class="rtab-btn game-btn px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap">ST 2</button>
+              <button data-rtab="3" data-rcat-group="normal" class="rtab-btn game-btn px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap">ST 3</button>
+              <button data-rtab="4" data-rcat-group="normal" class="rtab-btn game-btn px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap">ST 4</button>
+              <button data-rtab="5" data-rcat-group="normal" class="rtab-btn game-btn px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap">ST 5</button>
+              <button data-rtab="exTotal" data-rcat-group="ex" class="rtab-btn hidden game-btn px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap">👑 裏総合</button>
+              <button data-rtab="11" data-rcat-group="ex" class="rtab-btn hidden game-btn px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap">EX 1</button>
+              <button data-rtab="12" data-rcat-group="ex" class="rtab-btn hidden game-btn px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap">EX 2</button>
+              <button data-rtab="13" data-rcat-group="ex" class="rtab-btn hidden game-btn px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap">EX 3</button>
+              <button data-rtab="14" data-rcat-group="ex" class="rtab-btn hidden game-btn px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap">EX 4</button>
+              <button data-rtab="15" data-rcat-group="ex" class="rtab-btn hidden game-btn px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap">EX 5</button>
+            </div>
           </div>
 
           <div class="flex items-center gap-1.5">
@@ -504,18 +564,18 @@
       </div>
     </div>
 
-    <!-- スコア計算式・倍率解説モーダル（コンパクト・ノー・スクロール） -->
+    <!-- スコア計算式・倍率＆新機能解説モーダル -->
     <div id="scoreHelpOverlay" class="hidden absolute inset-0 z-40 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-2.5 sm:p-4 overflow-hidden">
-      <div class="sf-panel animate-pop rounded-3xl p-4 sm:p-5 max-w-2xl w-full max-h-full border-cyan-400/60 shadow-2xl">
+      <div class="sf-panel animate-pop rounded-3xl p-4 sm:p-5 max-w-2xl w-full max-h-full overflow-y-auto border-cyan-400/60 shadow-2xl">
         <div class="flex items-center justify-between mb-2.5">
           <h2 class="text-base sm:text-lg font-black text-white flex items-center gap-2">
             <span>🏆</span>
-            <span>スコア計算ルール＆現在の倍率</span>
+            <span>ルール・スコア計算＆新機能ガイド</span>
           </h2>
           <button id="closeScoreHelpBtn" class="game-btn px-3 py-1 rounded-xl text-xs sm:text-sm font-bold text-slate-200">✕</button>
         </div>
 
-        <div class="rounded-2xl bg-gradient-to-r from-cyan-950/80 via-indigo-950/80 to-fuchsia-950/80 border border-cyan-400/40 px-3.5 py-2.5 mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="rounded-2xl bg-gradient-to-r from-cyan-950/80 via-indigo-950/80 to-fuchsia-950/80 border border-cyan-400/40 px-3.5 py-2 mb-2.5 flex flex-wrap items-center justify-between gap-2">
           <div>
             <div class="text-[11px] text-cyan-200 font-bold">最終スコア ＝ 基本スコア合計 × 総合チャレンジ倍率</div>
             <div class="text-xs text-slate-300">現在設定：<span id="helpFormulaDetail" class="font-orbitron text-cyan-300">1.00 × 1.00 × 1.00</span></div>
@@ -523,29 +583,34 @@
           <span class="font-orbitron font-black text-lg text-amber-300" id="helpTotalMul">SCORE x1.00</span>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs mb-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs mb-2.5">
           <div class="rounded-2xl bg-slate-900/80 border border-slate-700/80 p-3 space-y-1">
             <div class="font-bold text-cyan-300 border-b border-slate-700/80 pb-1">基本スコア内訳（上限なし！）</div>
-            <div class="flex justify-between"><span>基本クリア点</span><span class="font-orbitron font-bold text-white">+1,000</span></div>
-            <div class="flex justify-between"><span>一発クリア（1投目）</span><span class="font-orbitron font-bold text-amber-300">+500</span></div>
-            <div class="flex justify-between"><span>飛行距離（青天井）</span><span class="font-orbitron font-bold text-cyan-300">+60/100px</span></div>
-            <div class="flex justify-between"><span>オービット（2,000px毎）</span><span class="font-orbitron font-bold text-emerald-300">+500/回</span></div>
+            <div class="flex justify-between"><span>基本クリア / 一発クリア</span><span class="font-orbitron font-bold text-white">+1,000 / +500</span></div>
+            <div class="flex justify-between"><span>飛行距離 / オービット</span><span class="font-orbitron font-bold text-cyan-300">+60/100px / +500</span></div>
             <div class="flex justify-between"><span>壁コンボ（上限なし）</span><span class="font-orbitron font-bold text-fuchsia-300">250+50(n-1)</span></div>
-            <div class="flex justify-between"><span>スリングショット（無制限）</span><span class="font-orbitron font-bold text-sky-300">+400/回</span></div>
+            <div class="flex justify-between"><span>スリングショット</span><span class="font-orbitron font-bold text-sky-300">+400/回</span></div>
+            <div class="flex justify-between"><span>グレイズ（惑星スレスレ）</span><span class="font-orbitron font-bold text-yellow-300">+500/回</span></div>
+            <div class="flex justify-between"><span>重力リング / 全リング制覇</span><span class="font-orbitron font-bold text-emerald-300">+600 / +2,500</span></div>
           </div>
 
           <div class="rounded-2xl bg-slate-900/80 border border-slate-700/80 p-3 space-y-1 flex flex-col justify-between">
             <div class="space-y-1">
-              <div class="font-bold text-fuchsia-300 border-b border-slate-700/80 pb-1">チャレンジ倍率（乗算・発射時ロック）</div>
+              <div class="font-bold text-fuchsia-300 border-b border-slate-700/80 pb-1">チャレンジ倍率（発射時ロック）</div>
               <div class="flex justify-between"><span>重力倍率 (0.5x〜2.5x)</span><span class="font-orbitron font-bold text-cyan-300">×0.85〜1.90</span></div>
               <div class="flex justify-between"><span>時空グリッド OFF</span><span class="font-orbitron font-bold text-amber-300">×1.30</span></div>
               <div class="flex justify-between"><span>予測：長め / 標準</span><span class="font-orbitron font-bold text-slate-300">×0.85 / 1.00</span></div>
               <div class="flex justify-between"><span>予測：短め / なし</span><span class="font-orbitron font-bold text-amber-300">×1.30 / 1.60</span></div>
+              <div class="flex justify-between"><span>リング通過 / 全回収ボーナス</span><span class="font-orbitron font-bold text-emerald-300">+0.25x / +0.50x</span></div>
             </div>
-            <p class="text-[11px] text-slate-400 leading-snug pt-2 border-t border-slate-800">
-              💡 惑星を周回したり壁を連鎖させて稼ぎ、最後にブラックホールへ沈めれば数万点超えも狙えます！
-            </p>
           </div>
+        </div>
+
+        <div class="rounded-2xl bg-slate-900/80 border border-indigo-500/35 p-3 text-[11px] text-slate-300 space-y-1.5 mb-3 leading-snug">
+          <div class="font-bold text-amber-300 border-b border-slate-700/80 pb-1 text-xs">✨ v2.0 ギミック＆便利機能</div>
+          <div><strong class="text-fuchsia-300">🌌 裏宇宙(EX) / 📅 デイリー：</strong>初期燃料はEX 3.0秒・デイリー 4.0秒。リング通過(+1.8s)やスリングショット(+1.0s)で燃料を繋ごう（上限6s）。斥力星(ホワイトホール)の反発やワームホールの瞬間移動も活用！</div>
+          <div><strong class="text-yellow-300">⚡ GRAZE（グレイズ）：</strong>惑星の地表ギリギリをかすめて通過すると、衝突回避のスリル報酬として +500 pts が加算されます。</div>
+          <div><strong class="text-cyan-300">👻 ゴースト・角度表示・🎬 動画保存：</strong>自己ベスト軌道を点線表示（下部バーでON/OFF）、ドラッグ中に角度＆パワーを数値表示。クリア後はリプレイ再生や動画保存(MP4/WebM)もできます。</div>
         </div>
 
         <button id="okScoreHelpBtn" class="game-btn primary-cta w-full py-2 rounded-xl font-bold text-xs sm:text-sm">
@@ -564,6 +629,9 @@
             <h2 id="clearTitle" class="text-lg sm:text-xl font-black text-white truncate">ブラックホール到達！</h2>
             <span id="newRecordBadge" class="hidden px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-fuchsia-500 text-slate-950 font-orbitron font-black text-[10px] tracking-wider shadow">
               NEW RECORD!
+            </span>
+            <span id="allRingsBadge" class="hidden px-2 py-0.5 rounded-full bg-gradient-to-r from-emerald-400 to-amber-300 text-slate-950 font-orbitron font-black text-[10px] tracking-wider shadow">
+              ✨ ALL RINGS
             </span>
           </div>
           <button id="closeClearBtn" class="game-btn px-2.5 py-1 rounded-xl text-xs font-bold text-slate-300 shrink-0" title="閉じて再挑戦">✕</button>
@@ -597,6 +665,14 @@
               <div class="score-row-anim flex justify-between items-center" style="animation-delay: 0.34s;">
                 <span class="text-slate-300">スリングショット <span id="bdSlingNote" class="text-[10px] text-slate-400">(0回)</span></span>
                 <span id="bdSlingPts" class="font-orbitron font-bold text-sky-300">+0 pts</span>
+              </div>
+              <div class="score-row-anim flex justify-between items-center" style="animation-delay: 0.36s;">
+                <span class="text-slate-300">グレイズ <span id="bdGrazeNote" class="text-[10px] text-slate-400">(0回)</span></span>
+                <span id="bdGrazePts" class="font-orbitron font-bold text-yellow-300">+0 pts</span>
+              </div>
+              <div id="bdRingRow" class="hidden score-row-anim flex justify-between items-center" style="animation-delay: 0.38s;">
+                <span class="text-slate-300">リング回収 <span id="bdRingNote" class="text-[10px] text-emerald-300">(0/0)</span></span>
+                <span id="bdRingPts" class="font-orbitron font-bold text-emerald-300">+0 pts</span>
               </div>
             </div>
 
@@ -671,12 +747,18 @@
               </div>
             </div>
 
-            <!-- 操作ボタン -->
-            <div class="flex items-center gap-2">
-              <button id="clearRetryBtn" class="game-btn px-3 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-slate-100 flex-1">
+            <!-- 操作ボタン（2×2 グリッド） -->
+            <div class="grid grid-cols-2 gap-2">
+              <button id="clearReplayBtn" type="button" class="game-btn px-3 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-fuchsia-200 border-fuchsia-400/50 whitespace-nowrap" title="このショットをリプレイ再生">
+                ▶ リプレイ
+              </button>
+              <button id="clearSaveVideoBtn" type="button" class="game-btn px-3 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-emerald-200 border-emerald-400/50 whitespace-nowrap" title="このショットをMP4/WebM動画として保存">
+                🎬 動画保存
+              </button>
+              <button id="clearRetryBtn" class="game-btn px-3 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-slate-100 whitespace-nowrap">
                 もう一度挑戦
               </button>
-              <button id="clearNextBtn" class="game-btn primary-cta px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex-1">
+              <button id="clearNextBtn" class="game-btn primary-cta px-3 py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap">
                 次のステージへ →
               </button>
             </div>
@@ -688,13 +770,8 @@
 
   <!-- ==================== 下部コントロールバー ==================== -->
   <footer class="sf-panel mx-2 mb-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-2xl flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 z-20 shrink-0">
-    <!-- 左：リトライ＆重力倍率スライダー -->
+    <!-- 左：重力倍率スライダー -->
     <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-      <button id="retryBtn" class="game-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold text-cyan-200 flex items-center gap-1" title="Rキーでもリトライ可能">
-        <span>↺</span>
-        <span>リトライ <span class="hidden sm:inline text-slate-400 font-normal">(R)</span></span>
-      </button>
-
       <div class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-slate-900/75 border border-slate-700/70">
         <label for="gravitySlider" class="text-xs font-bold text-slate-200 whitespace-nowrap">
           重力
@@ -730,7 +807,10 @@
         </button>
       </div>
 
-      <!-- 重力ベクトル＆サウンド -->
+      <!-- ゴースト・重力ベクトル＆サウンド -->
+      <button id="toggleGhostBtn" class="game-btn active px-2.5 py-1.5 rounded-xl text-xs font-bold" title="自己ベストの軌道を点線で表示（ON/OFF）">
+        👻 ゴースト
+      </button>
       <button id="toggleVectorBtn" class="game-btn px-2.5 py-1.5 rounded-xl text-xs font-bold" title="速度ベクトル(シアン)と重力ベクトル(マゼンタ)を表示">
         ↗️ ベクトル
       </button>
@@ -759,6 +839,7 @@
       const G_BASE = 2700;
       const SOFTENING = 18;
       const SUBSTEPS = 6;
+      const FIXED_DT = 1 / 60; // 端末のHz差による軌道ズレを防ぐ固定タイムステップ
       const EARTH_RADIUS = 17;
       const MAX_DRAG = 210;
       const MIN_DRAG = 14;
@@ -924,6 +1005,24 @@
           noise.start(t);
         }
 
+        playGraze() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const t = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(980, t);
+          osc.frequency.exponentialRampToValueAtTime(1780, t + 0.10);
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(0.11, t + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.13);
+        }
+
         playOrbitBonus() {
           const ctx = this.ensureContext();
           if (!ctx) return;
@@ -1069,8 +1168,323 @@
           holes: [
             { x: 1020, y: 340, r: 34, mass: 250 }
           ]
+        },
+        {
+          id: 6,
+          stageNum: 11,
+          isEx: true,
+          fuelMax: 3.0,
+          shortName: 'EX-1',
+          title: 'EX-1：反重力の洗礼',
+          hint: '【裏宇宙・燃料3s】白銀のホワイトホールは地球を弾き返します！リング通過で燃料+1.8s＆倍率UP！',
+          earth: { x: 145, y: 500 },
+          bodies: [
+            { type: 'neptune',   x: 520, y: 240, r: 48, mass: 460 },
+            { type: 'whitehole', x: 650, y: 490, r: 44, mass: -440 }
+          ],
+          rings: [
+            { x: 600, y: 350, r: 46 },
+            { x: 840, y: 290, r: 46 }
+          ],
+          wormholes: [],
+          holes: [
+            { x: 1050, y: 260, r: 36, mass: 250 }
+          ]
+        },
+        {
+          id: 7,
+          stageNum: 12,
+          isEx: true,
+          fuelMax: 3.0,
+          shortName: 'EX-2',
+          title: 'EX-2：時空トンネル',
+          hint: '【裏宇宙・燃料3s】青と橙のワームホールは速度を保ったまま瞬間ワープ！巨星の裏へ飛び込め！',
+          earth: { x: 140, y: 520 },
+          bodies: [
+            { type: 'jupiter', x: 600, y: 350, r: 74, mass: 820 }
+          ],
+          rings: [
+            { x: 930, y: 360, r: 42 }
+          ],
+          wormholes: [
+            { ax: 380, ay: 180, bx: 840, by: 510, r: 30 }
+          ],
+          holes: [
+            { x: 1055, y: 185, r: 36, mass: 260 }
+          ]
+        },
+        {
+          id: 8,
+          stageNum: 13,
+          isEx: true,
+          fuelMax: 3.0,
+          shortName: 'EX-3',
+          title: 'EX-3：斥力ピンボール',
+          hint: '【裏宇宙・燃料3s】2つのホワイトホールの反発と土星の引力を組み合わせる高難度ピンボール！',
+          earth: { x: 145, y: 510 },
+          bodies: [
+            { type: 'whitehole', x: 460, y: 200, r: 44, mass: -420 },
+            { type: 'whitehole', x: 750, y: 490, r: 44, mass: -420 },
+            { type: 'saturn',    x: 600, y: 350, r: 50, mass: 520 }
+          ],
+          rings: [
+            { x: 455, y: 395, r: 44 },
+            { x: 765, y: 235, r: 44 }
+          ],
+          wormholes: [],
+          holes: [
+            { x: 1060, y: 250, r: 36, mass: 260 }
+          ]
+        },
+        {
+          id: 9,
+          stageNum: 14,
+          isEx: true,
+          fuelMax: 3.0,
+          shortName: 'EX-4',
+          title: 'EX-4：リング・スラローム',
+          hint: '【裏宇宙・燃料3s】右上のホワイトホールの反発をかわし、3連リングで燃料を繋いで飛び込め！',
+          earth: { x: 135, y: 525 },
+          bodies: [
+            { type: 'mars',      x: 410, y: 330, r: 44, mass: 480 },
+            { type: 'saturn',    x: 730, y: 415, r: 52, mass: 600 },
+            { type: 'whitehole', x: 895, y: 170, r: 40, mass: -420 }
+          ],
+          rings: [
+            { x: 410, y: 195, r: 40 },
+            { x: 600, y: 295, r: 40 },
+            { x: 855, y: 305, r: 40 }
+          ],
+          wormholes: [],
+          holes: [
+            { x: 1065, y: 505, r: 34, mass: 270 }
+          ]
+        },
+        {
+          id: 10,
+          stageNum: 15,
+          isEx: true,
+          fuelMax: 3.0,
+          shortName: 'EX-5',
+          title: 'EX-5：カオス・シンギュラリティ',
+          hint: '【裏宇宙・燃料3s】斥力星・ワームホール・重力リング総動員の最終決戦！',
+          earth: { x: 130, y: 550 },
+          bodies: [
+            { type: 'mars',      x: 370, y: 320, r: 40, mass: 420 },
+            { type: 'whitehole', x: 615, y: 490, r: 46, mass: -560 },
+            { type: 'neptune',   x: 780, y: 205, r: 48, mass: 520 }
+          ],
+          rings: [
+            { x: 585, y: 295, r: 44 },
+            { x: 960, y: 390, r: 44 }
+          ],
+          wormholes: [
+            { ax: 470, ay: 145, bx: 890, by: 495, r: 28 }
+          ],
+          holes: [
+            { x: 1065, y: 195, r: 36, mass: 280 }
+          ]
         }
       ];
+
+      /* =====================================================================
+       * 3.5. デイリー宇宙モード（JST日付シード自動生成＋クリア可能保証）
+       * ===================================================================== */
+      function getJstDateInfo() {
+        const jst = new Date(Date.now() + 9 * 3600 * 1000);
+        const y = jst.getUTCFullYear();
+        const m = String(jst.getUTCMonth() + 1).padStart(2, '0');
+        const d = String(jst.getUTCDate()).padStart(2, '0');
+        return {
+          key: `${y}${m}${d}`,
+          label: `${y}/${m}/${d}`,
+          shortLabel: `${Number(m)}/${Number(d)}`,
+          seed: y * 10000 + Number(m) * 100 + Number(d)
+        };
+      }
+
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function() {
+          a |= 0; a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function countClearableShots(candidate) {
+        const gConst = G_BASE * 1.0;
+        const stepDt = 1 / SUBSTEPS;
+        let clears = 0;
+        for (let ia = 0; ia < 36; ia++) {
+          const ang = (2 * Math.PI * ia) / 36;
+          for (let ip = 1; ip <= 4; ip++) {
+            const sp = (0.28 + ip * 0.18) * MAX_LAUNCH_SPEED;
+            let x = candidate.earth.x, y = candidate.earth.y;
+            let vx = Math.cos(ang) * sp, vy = Math.sin(ang) * sp;
+            let fuel = candidate.fuelMax || 4.0;
+            let warpCd = 0;
+            let ok = false;
+            for (let f = 0; f < 420 && fuel > 0; f++) {
+              fuel -= FIXED_DT;
+              if (warpCd > 0) warpCd -= FIXED_DT;
+              let dead = false;
+              for (let s = 0; s < SUBSTEPS; s++) {
+                let ax = 0, ay = 0;
+                for (let i = 0; i < candidate.bodies.length; i++) {
+                  const b = candidate.bodies[i];
+                  const dx = b.x - x, dy = b.y - y;
+                  const d2 = dx * dx + dy * dy + SOFTENING * SOFTENING;
+                  const d = Math.sqrt(d2);
+                  const force = (gConst * b.mass) / (d2 * 60);
+                  ax += (dx / d) * force; ay += (dy / d) * force;
+                }
+                for (let i = 0; i < candidate.holes.length; i++) {
+                  const h = candidate.holes[i];
+                  const dx = h.x - x, dy = h.y - y;
+                  const d2 = dx * dx + dy * dy + SOFTENING * SOFTENING;
+                  const d = Math.sqrt(d2);
+                  const force = (gConst * h.mass * 1.35) / (d2 * 60);
+                  ax += (dx / d) * force; ay += (dy / d) * force;
+                }
+                vx += ax * stepDt; vy += ay * stepDt;
+                x += vx * stepDt; y += vy * stepDt;
+                if (x < EARTH_RADIUS) { x = EARTH_RADIUS; vx = Math.abs(vx) * WALL_BOUNCE; }
+                else if (x > WORLD_W - EARTH_RADIUS) { x = WORLD_W - EARTH_RADIUS; vx = -Math.abs(vx) * WALL_BOUNCE; }
+                if (y < EARTH_RADIUS) { y = EARTH_RADIUS; vy = Math.abs(vy) * WALL_BOUNCE; }
+                else if (y > WORLD_H - EARTH_RADIUS) { y = WORLD_H - EARTH_RADIUS; vy = -Math.abs(vy) * WALL_BOUNCE; }
+                if (warpCd <= 0 && candidate.wormholes.length > 0) {
+                  for (let i = 0; i < candidate.wormholes.length; i++) {
+                    const w = candidate.wormholes[i];
+                    if (Math.hypot(x - w.ax, y - w.ay) < w.r + EARTH_RADIUS * 0.4) { x = w.bx; y = w.by; warpCd = 0.4; break; }
+                    else if (Math.hypot(x - w.bx, y - w.by) < w.r + EARTH_RADIUS * 0.4) { x = w.ax; y = w.ay; warpCd = 0.4; break; }
+                  }
+                }
+                for (let i = 0; i < candidate.bodies.length; i++) {
+                  const b = candidate.bodies[i];
+                  if (Math.hypot(x - b.x, y - b.y) < b.r + EARTH_RADIUS * 0.85) { dead = true; break; }
+                }
+                if (dead) break;
+                for (let i = 0; i < candidate.holes.length; i++) {
+                  const h = candidate.holes[i];
+                  if (Math.hypot(x - h.x, y - h.y) < h.r + EARTH_RADIUS * 0.55) { ok = true; break; }
+                }
+                if (ok) break;
+              }
+              if (dead || ok) break;
+            }
+            if (ok) {
+              clears++;
+              if (clears >= 3) return clears;
+            }
+          }
+        }
+        return clears;
+      }
+
+      function createDailyStage() {
+        const info = getJstDateInfo();
+        const types = ['mars', 'neptune', 'saturn', 'jupiter'];
+        for (let attempt = 0; attempt < 25; attempt++) {
+          const rng = mulberry32(info.seed * 31 + attempt * 997 + 17);
+          const rand = (min, max) => Math.round(min + rng() * (max - min));
+          const earth = { x: rand(125, 180), y: rand(170, 520) };
+          const hole = { x: rand(1010, 1080), y: rand(165, 515), r: 35, mass: rand(240, 280) };
+
+          const bodies = [];
+          const bodyCount = 2 + (rng() > 0.45 ? 1 : 0);
+          const useWhitehole = rng() > 0.4;
+          for (let i = 0; i < bodyCount; i++) {
+            const isWh = useWhitehole && i === bodyCount - 1;
+            const type = isWh ? 'whitehole' : types[Math.floor(rng() * types.length)];
+            const r = isWh ? rand(38, 46) : (type === 'jupiter' ? rand(56, 68) : rand(40, 52));
+            const mass = isWh ? -rand(380, 500) : rand(420, 680);
+            let placed = false;
+            for (let t = 0; t < 20; t++) {
+              const bx = rand(340, 860);
+              const by = rand(140, 540);
+              if (Math.hypot(bx - earth.x, by - earth.y) < r + 135) continue;
+              if (Math.hypot(bx - hole.x, by - hole.y) < r + 135) continue;
+              if (bodies.some(ob => Math.hypot(bx - ob.x, by - ob.y) < r + ob.r + 95)) continue;
+              bodies.push({ type, x: bx, y: by, r, mass });
+              placed = true;
+              break;
+            }
+            if (!placed) break;
+          }
+
+          const rings = [];
+          const ringCount = 1 + (rng() > 0.4 ? 1 : 0);
+          for (let i = 0; i < ringCount; i++) {
+            for (let t = 0; t < 15; t++) {
+              const rx = rand(360, 900);
+              const ry = rand(140, 540);
+              if (bodies.some(b => Math.hypot(rx - b.x, ry - b.y) < b.r + 58)) continue;
+              if (Math.hypot(rx - earth.x, ry - earth.y) < 120) continue;
+              if (Math.hypot(rx - hole.x, ry - hole.y) < 110) continue;
+              rings.push({ x: rx, y: ry, r: 42 });
+              break;
+            }
+          }
+
+          const wormholes = [];
+          if (rng() > 0.5) {
+            const ax = rand(310, 520), ay = rand(120, 250);
+            const bx = rand(720, 920), by = rand(420, 560);
+            if (!bodies.some(b => Math.hypot(ax - b.x, ay - b.y) < b.r + 55 || Math.hypot(bx - b.x, by - b.y) < b.r + 55)) {
+              wormholes.push({ ax, ay, bx, by, r: 28 });
+            }
+          }
+
+          const candidate = {
+            id: 11,
+            stageNum: 99,
+            isEx: true,
+            isDaily: true,
+            dailyKey: info.key,
+            dailyLabel: info.label,
+            fuelMax: 4.0,
+            shortName: `DAILY ${info.shortLabel}`,
+            title: `DAILY ${info.label}：日替わり宇宙`,
+            hint: `【${info.label} 限定・燃料4s】全員同じシード値の日替わり宇宙！リング＆スリングで燃料を繋ごう！`,
+            earth,
+            bodies,
+            rings,
+            wormholes,
+            holes: [hole]
+          };
+
+          if (countClearableShots(candidate) >= 2) {
+            return candidate;
+          }
+        }
+
+        // 万一のフォールバック（クリア保証済みレイアウト）
+        return {
+          id: 11,
+          stageNum: 99,
+          isEx: true,
+          isDaily: true,
+          dailyKey: info.key,
+          dailyLabel: info.label,
+          fuelMax: 4.0,
+          shortName: `DAILY ${info.shortLabel}`,
+          title: `DAILY ${info.label}：日替わり宇宙`,
+          hint: `【${info.label} 限定・燃料4s】全員同じシード値の日替わり宇宙！リング＆スリングで燃料を繋ごう！`,
+          earth: { x: 150, y: 490 },
+          bodies: [
+            { type: 'neptune', x: 540, y: 270, r: 48, mass: 460 },
+            { type: 'whitehole', x: 700, y: 490, r: 42, mass: -420 }
+          ],
+          rings: [{ x: 630, y: 340, r: 44 }],
+          wormholes: [],
+          holes: [{ x: 1045, y: 260, r: 36, mass: 255 }]
+        };
+      }
+
+      const DAILY_STAGE_IDX = STAGES.length;
+      STAGES.push(createDailyStage());
 
       const PREDICT_CONFIG = {
         long:   { frames: 95, mult: 0.85, label: '長め' },
@@ -1112,6 +1526,7 @@
       const rankingSetupNotice = document.getElementById('rankingSetupNotice');
       const rankingListBody = document.getElementById('rankingListBody');
       const rankingTabButtons = document.querySelectorAll('.rtab-btn');
+      const rankingCatButtons = document.querySelectorAll('.rcat-btn');
 
       const homeBtn = document.getElementById('homeBtn');
       const homeOverlay = document.getElementById('homeOverlay');
@@ -1130,13 +1545,13 @@
       const helpFormulaDetail = document.getElementById('helpFormulaDetail');
       const helpTotalMul = document.getElementById('helpTotalMul');
 
-      const retryBtn = document.getElementById('retryBtn');
       const gravitySlider = document.getElementById('gravitySlider');
       const gravityValEl = document.getElementById('gravityValEl');
       const gravityMulTag = document.getElementById('gravityMulTag');
       const toggleGridBtn = document.getElementById('toggleGridBtn');
       const gridMulTag = document.getElementById('gridMulTag');
       const predictButtons = document.querySelectorAll('.predict-btn');
+      const toggleGhostBtn = document.getElementById('toggleGhostBtn');
       const toggleVectorBtn = document.getElementById('toggleVectorBtn');
       const toggleSoundBtn = document.getElementById('toggleSoundBtn');
 
@@ -1147,6 +1562,7 @@
       const clearOverlay = document.getElementById('clearOverlay');
       const closeClearBtn = document.getElementById('closeClearBtn');
       const newRecordBadge = document.getElementById('newRecordBadge');
+      const allRingsBadge = document.getElementById('allRingsBadge');
       const clearTitle = document.getElementById('clearTitle');
       const clearSub = document.getElementById('clearSub');
       const bdBasePts = document.getElementById('bdBasePts');
@@ -1160,6 +1576,11 @@
       const bdBouncePts = document.getElementById('bdBouncePts');
       const bdSlingNote = document.getElementById('bdSlingNote');
       const bdSlingPts = document.getElementById('bdSlingPts');
+      const bdGrazeNote = document.getElementById('bdGrazeNote');
+      const bdGrazePts = document.getElementById('bdGrazePts');
+      const bdRingRow = document.getElementById('bdRingRow');
+      const bdRingNote = document.getElementById('bdRingNote');
+      const bdRingPts = document.getElementById('bdRingPts');
       const bdSubtotalPts = document.getElementById('bdSubtotalPts');
       const bdTotalMul = document.getElementById('bdTotalMul');
       const bdGravVal = document.getElementById('bdGravVal');
@@ -1172,6 +1593,22 @@
       const resDist = document.getElementById('resDist');
       const clearRetryBtn = document.getElementById('clearRetryBtn');
       const clearNextBtn = document.getElementById('clearNextBtn');
+      const clearReplayBtn = document.getElementById('clearReplayBtn');
+      const clearSaveVideoBtn = document.getElementById('clearSaveVideoBtn');
+      const replayHud = document.getElementById('replayHud');
+      const replayHudLabel = document.getElementById('replayHudLabel');
+      const replaySpeed1Btn = document.getElementById('replaySpeed1Btn');
+      const replaySpeed2Btn = document.getElementById('replaySpeed2Btn');
+      const replaySpeed4Btn = document.getElementById('replaySpeed4Btn');
+      const replayRestartBtn = document.getElementById('replayRestartBtn');
+      const replayExitBtn = document.getElementById('replayExitBtn');
+      const universeToggleBtn = document.getElementById('universeToggleBtn');
+      const homeUniverseToggleBtn = document.getElementById('homeUniverseToggleBtn');
+      const dailyModeBtn = document.getElementById('dailyModeBtn');
+      const homeDailyBtn = document.getElementById('homeDailyBtn');
+      const liveFuelBox = document.getElementById('liveFuelBox');
+      const liveFuelVal = document.getElementById('liveFuelVal');
+      const liveFuelBar = document.getElementById('liveFuelBar');
 
       const onlineSubmitBox = document.getElementById('onlineSubmitBox');
       const playerNameInput = document.getElementById('playerNameInput');
@@ -1185,6 +1622,7 @@
         phase: 'aiming',
         gravityScale: 1.0,
         showGrid: true,
+        showGhost: true,
         showVectors: false,
         predictMode: 'normal',
         sandboxTool: 'shoot',
@@ -1194,6 +1632,8 @@
         bounceScore: 0,
         slingshotCount: 0,
         slingshotScore: 0,
+        grazeCount: 0,
+        grazeScore: 0,
         distancePx: 0,
         orbitCount: 0,
         flightTime: 0,
@@ -1203,9 +1643,37 @@
         playerName: '',
         lastClearPayload: null,
         hasSubmittedCurrentClear: false,
+        rankingCategory: 'normal',
         rankingTab: 'total',
         rankingCache: null,
         rankingLoading: false,
+        // 裏宇宙(EX)・燃料・ギミック状態
+        universeMode: 'normal', // 'normal' | 'ex'
+        fuel: 3.0,
+        fuelMax: 3.0,
+        rings: [],
+        wormholes: [],
+        ringCount: 0,
+        ringScore: 0,
+        allRingsCleared: false,
+        warpCooldown: 0,
+        ghostTrails: {},
+        currentShotPath: [],
+        ghostSampleTick: 0,
+        // リプレイ・固定物理ステップ用状態
+        physicsAccum: 0,
+        lastLaunchShot: null,
+        isReplay: false,
+        replayInfo: null,
+        replaySpeed: 1,
+        savedUserSettings: null,
+        // リプレイ動画録画用状態
+        isRecording: false,
+        mediaRecorder: null,
+        recordedChunks: [],
+        recordingMime: '',
+        recordingAborted: false,
+        recordingTailActive: false,
         // アニメーション・物理
         time: 0,
         shake: 0,
@@ -1226,21 +1694,31 @@
        * ===================================================================== */
       const STORAGE_KEY = 'gravity_shot_highscores_v2';
       const PLAYER_NAME_KEY = 'gravity_shot_player_name_v1';
+      const GHOST_STORAGE_KEY = 'gravity_shot_ghosts_v1';
 
       function loadLocalData() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) state.highScores = JSON.parse(raw) || {};
+          const gRaw = localStorage.getItem(GHOST_STORAGE_KEY);
+          if (gRaw) state.ghostTrails = JSON.parse(gRaw) || {};
           state.playerName = localStorage.getItem(PLAYER_NAME_KEY) || '';
           playerNameInput.value = state.playerName;
         } catch (_) {
           state.highScores = {};
+          state.ghostTrails = {};
         }
       }
 
       function saveHighScores() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state.highScores));
+        } catch (_) {}
+      }
+
+      function saveGhostTrails() {
+        try {
+          localStorage.setItem(GHOST_STORAGE_KEY, JSON.stringify(state.ghostTrails));
         } catch (_) {}
       }
 
@@ -1330,16 +1808,33 @@
         const orbitPts = state.orbitCount * 500;
         const bouncePts = state.bounceScore;
         const slingPts = state.slingshotScore;
-        const subtotal = basePts + oneShotPts + distPts + orbitPts + bouncePts + slingPts;
-        const totalMul = state.lockedSettings ? state.lockedSettings.totalMul : getTotalMultiplier();
+        const grazePts = state.grazeScore || 0;
+        const ringPts = state.ringScore || 0;
+        const subtotal = basePts + oneShotPts + distPts + orbitPts + bouncePts + slingPts + grazePts + ringPts;
+        const baseMul = state.lockedSettings ? state.lockedSettings.totalMul : getTotalMultiplier();
+        const allRingMul = state.allRingsCleared ? 0.50 : 0;
+        const totalMul = +(baseMul + (state.ringCount || 0) * 0.25 + allRingMul).toFixed(2);
         const finalScore = Math.round(subtotal * totalMul);
-        return { basePts, oneShotPts, distPts, orbitPts, bouncePts, slingPts, subtotal, totalMul, finalScore };
+        return { basePts, oneShotPts, distPts, orbitPts, bouncePts, slingPts, grazePts, ringPts, subtotal, totalMul, finalScore };
       }
 
       function updateLiveFlightHud() {
         const bd = computeScoreBreakdown();
         liveScoreVal.textContent = bd.subtotal.toLocaleString();
         liveDistVal.textContent = Math.round(state.distancePx * 10).toLocaleString();
+        const st = STAGES[state.stageIdx];
+        if (st && st.isEx) {
+          liveFuelBox.classList.remove('hidden');
+          const f = Math.max(0, state.fuel);
+          liveFuelVal.textContent = f.toFixed(1);
+          const pct = Math.max(0, Math.min(100, (f / (state.fuelMax || 3)) * 100));
+          liveFuelBar.style.width = `${pct}%`;
+          liveFuelBar.className = f < 1.2
+            ? 'h-full bg-gradient-to-r from-rose-500 to-amber-400 transition-all duration-75'
+            : 'h-full bg-gradient-to-r from-emerald-400 to-cyan-300 transition-all duration-75';
+        } else {
+          liveFuelBox.classList.add('hidden');
+        }
       }
 
       /* =====================================================================
@@ -1437,42 +1932,44 @@
           return;
         }
 
-        submitScoreBtn.disabled = true;
-        submitScoreBtn.textContent = '送信中...';
-        submitStatusText.textContent = 'スプレッドシートへ送信中...';
-        submitStatusText.className = 'text-[11px] text-cyan-300';
+        const payload = {
+          name,
+          stage: state.lastClearPayload.stage,
+          score: state.lastClearPayload.score,
+          multiplier: state.lastClearPayload.multiplier,
+          distance: state.lastClearPayload.distance,
+          dailyDate: state.lastClearPayload.dailyDate || ''
+        };
 
-        try {
-          // CORSプリフライト回避のため text/plain でJSON文字列をPOST送信
-          const payload = {
-            name,
-            stage: state.lastClearPayload.stage,
-            score: state.lastClearPayload.score,
-            multiplier: state.lastClearPayload.multiplier,
-            distance: state.lastClearPayload.distance
-          };
+        // 楽観的UI：押した瞬間に完了扱いにして待ち時間ゼロで次へ進める（裏でGASへ同期）
+        state.hasSubmittedCurrentClear = true;
+        submitScoreBtn.disabled = false;
+        submitScoreBtn.textContent = '🏆 順位を見る';
+        submitStatusText.textContent = '✅ 登録受付！（裏で同期中…）';
+        submitStatusText.className = 'text-[11px] text-emerald-300 font-bold';
+        showToast(`${name}さんの記録を登録中（そのまま次へ進めます）`, 'border-emerald-400/70');
 
-          const res = await fetch(GAS_API_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(payload)
+        fetch(GAS_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        })
+          .then(res => res.json())
+          .then(data => {
+            if (!data || !data.ok) throw new Error(data?.error || '登録エラー');
+            if (data.stages) state.rankingCache = data;
+            if (state.hasSubmittedCurrentClear) {
+              submitStatusText.textContent = '✅ ランキングに同期完了！';
+            }
+          })
+          .catch(() => {
+            state.hasSubmittedCurrentClear = false;
+            submitScoreBtn.disabled = false;
+            submitScoreBtn.textContent = '再送信';
+            submitStatusText.textContent = '⚠️ 同期に失敗しました（再送信できます）';
+            submitStatusText.className = 'text-[11px] text-rose-300 font-bold';
+            showToast('ランキング同期に失敗しました。再送信してください', 'border-rose-400/70');
           });
-          const data = await res.json();
-          if (!data || !data.ok) throw new Error(data?.error || '登録エラー');
-
-          state.rankingCache = data;
-          state.hasSubmittedCurrentClear = true;
-          submitScoreBtn.disabled = false;
-          submitScoreBtn.textContent = '🏆 順位を見る';
-          submitStatusText.textContent = '✅ ランキングに登録しました！';
-          submitStatusText.className = 'text-[11px] text-emerald-300 font-bold';
-          showToast(`${name}さんのスコアを登録しました！`, 'border-emerald-400/70');
-        } catch (err) {
-          submitScoreBtn.disabled = false;
-          submitScoreBtn.textContent = '再送信';
-          submitStatusText.textContent = '⚠️ 送信に失敗しました';
-          submitStatusText.className = 'text-[11px] text-rose-300 font-bold';
-        }
       }
 
       function renderRankingList() {
@@ -1480,7 +1977,13 @@
         if (!cache) return;
 
         const tab = state.rankingTab;
-        const rows = tab === 'total' ? (cache.total || []) : ((cache.stages && cache.stages[tab]) || []);
+        const rows = tab === 'total'
+          ? (cache.total || [])
+          : tab === 'exTotal'
+            ? (cache.exTotal || [])
+            : tab === 'daily'
+              ? ((cache.daily && cache.daily.rows) || [])
+              : ((cache.stages && cache.stages[tab]) || []);
 
         if (rows.length === 0) {
           rankingListBody.innerHTML = `
@@ -1516,10 +2019,15 @@
               ? 'bg-amber-950/35 border-amber-400/40'
               : 'bg-slate-950/60 border-slate-800/90';
 
-          const scoreVal = tab === 'total' ? row.totalScore : row.score;
-          const subMeta = tab === 'total'
+          const isTotalTab = tab === 'total' || tab === 'exTotal';
+          const scoreVal = isTotalTab ? row.totalScore : row.score;
+          const subMeta = isTotalTab
             ? `<span class="text-[10px] text-emerald-300 font-semibold">${row.clearedStages}/5 制覇</span>`
             : `<span class="text-[10px] text-slate-400 font-orbitron">×${Number(row.multiplier || 1).toFixed(2)} / ${Number(row.distance || 0).toLocaleString()}km</span>`;
+          const hasReplay = !isTotalTab && tab !== 'daily' && Boolean(parseShotData(row.shotData));
+          const replayBtnHtml = hasReplay
+            ? `<button type="button" data-replay-stage="${escapeHtml(tab)}" data-replay-idx="${idx}" class="game-btn px-2 py-1 rounded-lg text-[10px] font-bold text-fuchsia-200 border-fuchsia-400/50 hover:border-fuchsia-300 shrink-0" title="この記録のリプレイを再生">▶</button>`
+            : '';
 
           return `
             <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl border ${rowCls}">
@@ -1532,9 +2040,12 @@
                   ${subMeta}
                 </div>
               </div>
-              <div class="text-right shrink-0">
-                <span class="font-orbitron font-black text-xs sm:text-sm ${idx === 0 ? 'text-amber-300' : 'text-cyan-200'}">${Number(scoreVal || 0).toLocaleString()}</span>
-                <span class="font-orbitron text-[9px] text-slate-400 ml-0.5">pts</span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${replayBtnHtml}
+                <div class="text-right">
+                  <span class="font-orbitron font-black text-xs sm:text-sm ${idx === 0 ? 'text-amber-300' : 'text-cyan-200'}">${Number(scoreVal || 0).toLocaleString()}</span>
+                  <span class="font-orbitron text-[9px] text-slate-400 ml-0.5">pts</span>
+                </div>
               </div>
             </div>
           `;
@@ -1556,25 +2067,294 @@
         `;
       }
 
+      function parseShotData(raw) {
+        if (!raw) return null;
+        try {
+          const obj = typeof raw === 'string' ? JSON.parse(raw) : raw;
+          if (!obj || typeof obj !== 'object') return null;
+          const vx = Number(obj.vx);
+          const vy = Number(obj.vy);
+          const g = Number(obj.g ?? obj.gravityScale ?? 1.0);
+          if (!Number.isFinite(vx) || !Number.isFinite(vy) || !Number.isFinite(g)) return null;
+          const sp = Math.hypot(vx, vy);
+          if (sp <= 0.1 || sp > MAX_LAUNCH_SPEED * 1.05) return null;
+          return {
+            vx,
+            vy,
+            g: Math.max(0.5, Math.min(2.5, Math.round(g * 10) / 10)),
+            grid: obj.grid !== undefined ? Boolean(obj.grid) : true,
+            pred: PREDICT_CONFIG[obj.pred] ? obj.pred : 'normal'
+          };
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function applySettingsToUI(g, showGrid, pred) {
+        state.gravityScale = g;
+        state.showGrid = Boolean(showGrid);
+        state.predictMode = PREDICT_CONFIG[pred] ? pred : 'normal';
+        gravitySlider.value = state.gravityScale.toFixed(1);
+        toggleGridBtn.classList.toggle('active', state.showGrid);
+        predictButtons.forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.predict === state.predictMode);
+        });
+        updateMultiplierUI(false);
+      }
+
+      function updateReplaySpeedUI() {
+        replaySpeed1Btn.classList.toggle('active', state.replaySpeed === 1);
+        replaySpeed2Btn.classList.toggle('active', state.replaySpeed === 2);
+        replaySpeed4Btn.classList.toggle('active', state.replaySpeed === 4);
+      }
+
+      function startReplay(stageNum, info) {
+        const shot = parseShotData(info && info.shotData);
+        let stageIdx = STAGES.findIndex(s => s.stageNum === Number(stageNum));
+        if (stageIdx < 0) stageIdx = Number(stageNum) - 1;
+        if (!shot || !STAGES[stageIdx] || STAGES[stageIdx].isSandbox) {
+          showToast('この記録のリプレイデータがありません', 'border-rose-400/70');
+          return;
+        }
+        if (!state.isReplay) {
+          state.savedUserSettings = {
+            g: state.gravityScale,
+            grid: state.showGrid,
+            pred: state.predictMode
+          };
+        }
+        homeOverlay.classList.add('hidden');
+        rankingOverlay.classList.add('hidden');
+        clearOverlay.classList.add('hidden');
+
+        state.isReplay = true;
+        state.replayInfo = {
+          stage: Number(stageNum),
+          name: info.name || 'プレイヤー',
+          score: info.score || 0,
+          shotData: shot,
+          fromRanking: Boolean(info.fromRanking)
+        };
+
+        loadStage(stageIdx, true);
+        applySettingsToUI(shot.g, shot.grid, shot.pred);
+        state.lastLaunchShot = { v: 1, vx: shot.vx, vy: shot.vy, g: shot.g, grid: shot.grid ? 1 : 0, pred: shot.pred };
+        state.earth.vx = shot.vx;
+        state.earth.vy = shot.vy;
+        state.shots = 1;
+        state.phase = 'flying';
+        state.physicsAccum = 0;
+        setSettingsLocked(true);
+        floatingHint.classList.add('opacity-0');
+        liveFlightHud.classList.remove('hidden');
+        replayHud.classList.remove('hidden');
+        const mul = getTotalMultiplier().toFixed(2);
+        replayHudLabel.textContent = `REPLAY: ${state.replayInfo.name} (×${mul})`;
+        updateReplaySpeedUI();
+        updateLiveFlightHud();
+        updateStatsUI();
+        sound.ensureContext();
+        sound.playLaunch(Math.min(1, Math.hypot(shot.vx, shot.vy) / MAX_LAUNCH_SPEED));
+        spawnParticles(state.earth.x, state.earth.y, '#e879f9', 16, 1.1);
+      }
+
+      function stopReplay(reopenRanking = false) {
+        abortVideoRecording();
+        const prevInfo = state.replayInfo;
+        state.isReplay = false;
+        state.replayInfo = null;
+        state.replaySpeed = 1;
+        replayHud.classList.add('hidden');
+        clearOverlay.classList.add('hidden');
+        if (state.savedUserSettings) {
+          const s = state.savedUserSettings;
+          state.savedUserSettings = null;
+          applySettingsToUI(s.g, s.grid, s.pred);
+        }
+        state.shots = 0;
+        resetEarthForShot();
+        if (reopenRanking && prevInfo && prevInfo.fromRanking) {
+          openRankingModal(String(prevInfo.stage));
+        }
+      }
+
+      function pickVideoMimeType() {
+        if (typeof MediaRecorder === 'undefined') return '';
+        const candidates = [
+          'video/mp4;codecs=avc1.42E01E',
+          'video/mp4',
+          'video/webm;codecs=vp9',
+          'video/webm;codecs=vp8',
+          'video/webm'
+        ];
+        for (const mime of candidates) {
+          try {
+            if (MediaRecorder.isTypeSupported(mime)) return mime;
+          } catch (_) {}
+        }
+        return '';
+      }
+
+      function abortVideoRecording() {
+        if (!state.isRecording) return;
+        state.recordingAborted = true;
+        state.recordingTailActive = false;
+        state.isRecording = false;
+        try {
+          if (state.mediaRecorder && state.mediaRecorder.state !== 'inactive') {
+            state.mediaRecorder.stop();
+          }
+        } catch (_) {}
+        state.mediaRecorder = null;
+        state.recordedChunks = [];
+      }
+
+      function finishVideoRecording() {
+        if (!state.isRecording || !state.mediaRecorder || state.recordingTailActive) return;
+        const rec = state.mediaRecorder;
+        state.recordingTailActive = true;
+        // エンコーダの最終フレーム欠損を防ぐため、ゴール演出＋余韻を約1.2秒間しっかり録画してから停止
+        setTimeout(() => {
+          if (rec && rec.state !== 'inactive') {
+            try { if (typeof rec.requestData === 'function') rec.requestData(); } catch (_) {}
+            setTimeout(() => {
+              if (rec && rec.state !== 'inactive') {
+                try { rec.stop(); } catch (_) {}
+              }
+            }, 120);
+          }
+        }, 1200);
+      }
+
+      function startVideoRecordingReplay() {
+        if (!state.lastLaunchShot) return;
+        if (typeof MediaRecorder === 'undefined' || typeof canvas.captureStream !== 'function') {
+          showToast('このブラウザはCanvas動画録画に対応していません', 'border-rose-400/70');
+          return;
+        }
+        const mime = pickVideoMimeType();
+        const stageIdx = state.stageIdx;
+        const st = STAGES[stageIdx];
+        const stageNum = st.stageNum || (stageIdx + 1);
+        const name = state.isReplay && state.replayInfo
+          ? state.replayInfo.name
+          : (state.playerName.trim() || 'あなたのショット');
+
+        abortVideoRecording();
+        state.replaySpeed = 2; // 2倍速でテンポよく録画
+        startReplay(stageNum, {
+          name,
+          shotData: state.lastLaunchShot,
+          fromRanking: false
+        });
+
+        try {
+          const stream = canvas.captureStream(60);
+          const options = mime
+            ? { mimeType: mime, videoBitsPerSecond: 4500000 }
+            : { videoBitsPerSecond: 4500000 };
+          const recorder = new MediaRecorder(stream, options);
+          state.isRecording = true;
+          state.recordingAborted = false;
+          state.recordedChunks = [];
+          state.recordingMime = mime || recorder.mimeType || 'video/webm';
+          state.mediaRecorder = recorder;
+
+          replayHudLabel.textContent = `● REC 録画中(2x): ${st.shortName}`;
+
+          recorder.ondataavailable = (ev) => {
+            if (ev.data && ev.data.size > 0) {
+              state.recordedChunks.push(ev.data);
+            }
+          };
+
+          recorder.onstop = () => {
+            const wasAborted = state.recordingAborted;
+            const wasTail = state.recordingTailActive;
+            const chunks = state.recordedChunks.slice();
+            const outMime = state.recordingMime || 'video/webm';
+            state.isRecording = false;
+            state.recordingTailActive = false;
+            state.mediaRecorder = null;
+            state.recordedChunks = [];
+            try { stream.getTracks().forEach(t => t.stop()); } catch (_) {}
+
+            if (wasTail && state.phase === 'cleared') {
+              showClearModal();
+            }
+            if (wasAborted || chunks.length === 0) return;
+            const blob = new Blob(chunks, { type: outMime });
+            const ext = outMime.includes('mp4') ? 'mp4' : 'webm';
+            const bd = computeScoreBreakdown();
+            const safeStage = (st.shortName || 'stage').replace(/[^a-zA-Z0-9_-]/g, '_');
+            const filename = `gravity_shot_${safeStage}_${bd.finalScore}pts.${ext}`;
+
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 15000);
+            showToast(`🎬 動画を保存しました (${ext.toUpperCase()})`, 'border-emerald-400/70');
+          };
+
+          recorder.start(); // チャンク細切れによるフレーム落ちを防ぎ最後まで滑らかに録画
+          showToast('🎬 2倍速で録画開始…ゴール後に自動保存します', 'border-emerald-400/70');
+        } catch (err) {
+          state.isRecording = false;
+          state.mediaRecorder = null;
+          showToast('録画の開始に失敗しました', 'border-rose-400/70');
+        }
+      }
+
       function openRankingModal(initialTab = null) {
+        const curSt = STAGES[state.stageIdx];
         if (initialTab) {
           state.rankingTab = String(initialTab);
-        } else if (!STAGES[state.stageIdx].isSandbox) {
+        } else if (curSt && curSt.isDaily) {
+          state.rankingTab = 'daily';
+        } else if (curSt && curSt.isEx) {
+          state.rankingTab = String(curSt.stageNum || 11);
+        } else if (curSt && !curSt.isSandbox) {
           state.rankingTab = String(state.stageIdx + 1);
         } else {
           state.rankingTab = 'total';
         }
+        if (state.rankingTab === 'daily') state.rankingCategory = 'daily';
+        else if (state.rankingTab === 'exTotal' || Number(state.rankingTab) >= 11) state.rankingCategory = 'ex';
+        else state.rankingCategory = 'normal';
+
         updateRankingTabUI();
         rankingOverlay.classList.remove('hidden');
         fetchRankings(true);
       }
 
       function updateRankingTabUI() {
+        rankingCatButtons.forEach(btn => {
+          const isAct = btn.dataset.rcat === state.rankingCategory;
+          btn.classList.remove('active', 'active-magenta', 'active-amber');
+          if (isAct) {
+            btn.classList.add(
+              btn.dataset.rcat === 'ex' ? 'active-magenta'
+              : btn.dataset.rcat === 'daily' ? 'active-amber'
+              : 'active'
+            );
+          }
+        });
         rankingTabButtons.forEach(btn => {
+          const grp = btn.dataset.rcatGroup;
+          const visible = grp === state.rankingCategory;
+          btn.classList.toggle('hidden', !visible);
           const isActive = btn.dataset.rtab === state.rankingTab;
-          btn.classList.remove('active', 'active-amber');
+          btn.classList.remove('active', 'active-amber', 'active-magenta');
           if (isActive) {
-            btn.classList.add(btn.dataset.rtab === 'total' ? 'active-amber' : 'active');
+            btn.classList.add(
+              (btn.dataset.rtab === 'total' || btn.dataset.rtab === 'exTotal') ? 'active-amber'
+              : state.rankingCategory === 'ex' ? 'active-magenta'
+              : 'active'
+            );
           }
         });
       }
@@ -1624,17 +2404,48 @@
         });
       }
 
+      function updateUniverseToggleUI() {
+        const cur = STAGES[state.stageIdx];
+        const isDaily = Boolean(cur && cur.isDaily);
+        const isEx = state.universeMode === 'ex' && !isDaily;
+        universeToggleBtn.textContent = isEx ? '🌍 表宇宙へ' : '🌌 裏宇宙(EX)';
+        universeToggleBtn.classList.toggle('active-magenta', isEx);
+        homeUniverseToggleBtn.textContent = isEx ? '🌍 表宇宙(1〜5)へ切替' : '🌌 裏宇宙(EX)へ切替';
+        homeUniverseToggleBtn.classList.toggle('active-magenta', isEx);
+        dailyModeBtn.classList.toggle('active-amber', isDaily);
+        const dailySt = STAGES[DAILY_STAGE_IDX];
+        if (dailySt) {
+          dailyModeBtn.textContent = `📅 ${dailySt.shortName}`;
+          const dBest = state.highScores[`daily_${dailySt.dailyKey}`] || 0;
+          homeDailyBtn.textContent = dBest > 0 ? `📅 デイリー (${dBest.toLocaleString()})` : `📅 今日のデイリー (${dailySt.shortName.replace('DAILY ', '')})`;
+        }
+      }
+
+      function toggleUniverseMode(switchStage = true) {
+        state.universeMode = state.universeMode === 'normal' ? 'ex' : 'normal';
+        updateUniverseToggleUI();
+        if (switchStage) {
+          const firstIdx = STAGES.findIndex(st => state.universeMode === 'ex' ? Boolean(st.isEx) : !st.isEx);
+          if (firstIdx >= 0) loadStage(firstIdx);
+        }
+        updateHomeScreenUI();
+      }
+
       function buildStageNav() {
         stageNav.innerHTML = '';
+        updateUniverseToggleUI();
         STAGES.forEach((st, idx) => {
+          if (st.isDaily) return;
+          const inMode = state.universeMode === 'ex' ? Boolean(st.isEx) : !st.isEx;
+          if (!inMode) return;
           const btn = document.createElement('button');
           const isActive = idx === state.stageIdx;
           const cleared = !st.isSandbox && (state.highScores[idx] || 0) > 0;
           let cls = 'game-btn px-2.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-1';
           if (isActive) {
-            cls += st.isSandbox ? ' active-magenta' : ' active';
+            cls += (st.isSandbox || st.isEx) ? ' active-magenta' : ' active';
           } else {
-            cls += st.isSandbox ? ' text-fuchsia-300' : ' text-slate-200';
+            cls += (st.isSandbox || st.isEx) ? ' text-fuchsia-300' : ' text-slate-200';
           }
           btn.className = cls;
           btn.textContent = cleared ? `${st.shortName} ★` : st.shortName;
@@ -1646,12 +2457,14 @@
       function updateStatsUI() {
         shotCountEl.textContent = state.shots;
         bounceCountEl.textContent = state.bounces;
-        stageBestEl.textContent = (state.highScores[state.stageIdx] || 0).toLocaleString();
+        const curSt = STAGES[state.stageIdx];
+        const bestKey = (curSt && curSt.isDaily) ? `daily_${curSt.dailyKey}` : state.stageIdx;
+        stageBestEl.textContent = (state.highScores[bestKey] || 0).toLocaleString();
 
         let total = 0;
         let clearedCount = 0;
         for (let i = 0; i < STAGES.length; i++) {
-          if (!STAGES[i].isSandbox) {
+          if (!STAGES[i].isSandbox && !STAGES[i].isEx) {
             const sc = state.highScores[i] || 0;
             total += sc;
             if (sc > 0) clearedCount++;
@@ -1666,6 +2479,9 @@
         updateStatsUI();
         homeStageGrid.innerHTML = '';
         STAGES.forEach((st, idx) => {
+          if (st.isDaily) return;
+          const inMode = state.universeMode === 'ex' ? Boolean(st.isEx) : !st.isEx;
+          if (!inMode) return;
           const best = state.highScores[idx] || 0;
           const isCleared = !st.isSandbox && best > 0;
           const btn = document.createElement('button');
@@ -1711,12 +2527,19 @@
       /* =====================================================================
        * 7. ステージ読み込み・リトライ
        * ===================================================================== */
-      function loadStage(idx) {
+      function loadStage(idx, keepReplay = false) {
+        if (!keepReplay && state.isReplay) {
+          stopReplay(false);
+        }
         state.stageIdx = idx;
         const st = STAGES[idx];
 
+        state.universeMode = st.isEx ? 'ex' : 'normal';
         state.bodies = st.bodies.map(b => ({ ...b, lastSlingTime: -10 }));
         state.holes = st.holes.map(h => ({ ...h }));
+        state.rings = (st.rings || []).map(r => ({ ...r, collected: false }));
+        state.wormholes = (st.wormholes || []).map(w => ({ ...w }));
+        state.fuelMax = st.fuelMax || 3.0;
         state.earth.startX = st.earth.x;
         state.earth.startY = st.earth.y;
         state.shots = 0;
@@ -1751,12 +2574,23 @@
         state.bounceScore = 0;
         state.slingshotCount = 0;
         state.slingshotScore = 0;
+        state.grazeCount = 0;
+        state.grazeScore = 0;
         state.distancePx = 0;
         state.orbitCount = 0;
         state.flightTime = 0;
+        state.physicsAccum = 0;
+        state.fuel = state.fuelMax || 3.0;
+        state.ringCount = 0;
+        state.ringScore = 0;
+        state.allRingsCleared = false;
+        state.warpCooldown = 0;
+        state.rings.forEach(r => { r.collected = false; });
         state.trail = [];
+        state.currentShotPath = [{ x: Math.round(state.earth.startX), y: Math.round(state.earth.startY) }];
+        state.ghostSampleTick = 0;
         state.drag.active = false;
-        state.bodies.forEach(b => { b.lastSlingTime = -10; });
+        state.bodies.forEach(b => { b.lastSlingTime = -10; b.lastGrazeTime = -10; });
 
         setSettingsLocked(false);
         liveFlightHud.classList.add('hidden');
@@ -1884,6 +2718,16 @@
             if (y < EARTH_RADIUS) { y = EARTH_RADIUS; vy = Math.abs(vy) * WALL_BOUNCE; }
             else if (y > WORLD_H - EARTH_RADIUS) { y = WORLD_H - EARTH_RADIUS; vy = -Math.abs(vy) * WALL_BOUNCE; }
 
+            if (state.wormholes && state.wormholes.length > 0) {
+              for (let i = 0; i < state.wormholes.length; i++) {
+                const w = state.wormholes[i];
+                if (Math.hypot(x - w.ax, y - w.ay) < w.r + EARTH_RADIUS * 0.4) {
+                  x = w.bx; y = w.by; break;
+                } else if (Math.hypot(x - w.bx, y - w.by) < w.r + EARTH_RADIUS * 0.4) {
+                  x = w.ax; y = w.ay; break;
+                }
+              }
+            }
             for (let i = 0; i < state.holes.length; i++) {
               const h = state.holes[i];
               if (Math.hypot(x - h.x, y - h.y) < h.r + EARTH_RADIUS * 0.45) {
@@ -1914,6 +2758,192 @@
       /* =====================================================================
        * 10. 物理更新ループ（青天井スコア＆演出判定）
        * ===================================================================== */
+      function stepFlyingPhysics() {
+        state.flightTime += FIXED_DT;
+        if (state.warpCooldown > 0) state.warpCooldown = Math.max(0, state.warpCooldown - FIXED_DT);
+        const curStage = STAGES[state.stageIdx];
+        if (curStage && curStage.isEx) {
+          state.fuel -= FIXED_DT;
+          if (state.fuel <= 0) {
+            state.fuel = 0;
+            state.phase = 'crashed';
+            sound.playCrash();
+            state.shake = 10;
+            spawnParticles(state.earth.x, state.earth.y, '#94a3b8', 28, 1.3);
+            showToast(state.isReplay ? 'リプレイ終了（燃料切れ）' : '燃料切れ！リングやスリングで回復しよう…', 'border-amber-400/70');
+            setTimeout(() => {
+              if (state.phase === 'crashed') {
+                if (state.isReplay) stopReplay(true);
+                else resetEarthForShot();
+              }
+            }, 950);
+            return;
+          }
+        }
+        const e = state.earth;
+        const stepDt = (FIXED_DT * 60) / SUBSTEPS;
+
+        for (let s = 0; s < SUBSTEPS; s++) {
+          const prevX = e.x;
+          const prevY = e.y;
+
+          const { ax, ay } = computeGravityAccel(e.x, e.y);
+          e.ax = ax;
+          e.ay = ay;
+          e.vx += ax * stepDt;
+          e.vy += ay * stepDt;
+          e.x += e.vx * stepDt;
+          e.y += e.vy * stepDt;
+
+          state.distancePx += Math.hypot(e.x - prevX, e.y - prevY);
+          const newOrbits = Math.floor(state.distancePx / 2000);
+          if (newOrbits > state.orbitCount) {
+            const gained = newOrbits - state.orbitCount;
+            state.orbitCount = newOrbits;
+            sound.playOrbitBonus();
+            spawnFloatingText(e.x, e.y - 28, `ORBIT BONUS +${gained * 500}!`, '#34d399', 22);
+            spawnParticles(e.x, e.y, '#34d399', 18, 1.3);
+          }
+
+          let bounced = false;
+          let hitX = e.x;
+          let hitY = e.y;
+          if (e.x < EARTH_RADIUS) {
+            e.x = EARTH_RADIUS; e.vx = Math.abs(e.vx) * WALL_BOUNCE; bounced = true; hitX = 2;
+          } else if (e.x > WORLD_W - EARTH_RADIUS) {
+            e.x = WORLD_W - EARTH_RADIUS; e.vx = -Math.abs(e.vx) * WALL_BOUNCE; bounced = true; hitX = WORLD_W - 2;
+          }
+          if (e.y < EARTH_RADIUS) {
+            e.y = EARTH_RADIUS; e.vy = Math.abs(e.vy) * WALL_BOUNCE; bounced = true; hitY = 2;
+          } else if (e.y > WORLD_H - EARTH_RADIUS) {
+            e.y = WORLD_H - EARTH_RADIUS; e.vy = -Math.abs(e.vy) * WALL_BOUNCE; bounced = true; hitY = WORLD_H - 2;
+          }
+
+          if (bounced) {
+            state.bounces++;
+            const comboPts = 250 + (state.bounces - 1) * 50;
+            state.bounceScore += comboPts;
+            const speed = Math.hypot(e.vx, e.vy);
+            sound.playBounce(speed / MAX_LAUNCH_SPEED);
+            state.wallRipples.push({ x: hitX, y: hitY, r: 8, life: 1.0 });
+            spawnParticles(hitX, hitY, '#e879f9', 10, 0.9);
+            spawnFloatingText(hitX, hitY, `+${comboPts} (${state.bounces} HIT)`, '#f0abfc', 19);
+            state.shake = Math.max(state.shake, 4);
+            updateStatsUI();
+          }
+
+          if (state.warpCooldown <= 0 && state.wormholes.length > 0) {
+            for (let i = 0; i < state.wormholes.length; i++) {
+              const w = state.wormholes[i];
+              if (Math.hypot(e.x - w.ax, e.y - w.ay) < w.r + EARTH_RADIUS * 0.4) {
+                spawnParticles(w.ax, w.ay, '#22d3ee', 16, 1.2);
+                e.x = w.bx; e.y = w.by;
+                state.warpCooldown = 0.4;
+                state.trail = [];
+                state.currentShotPath.push(null, { x: Math.round(e.x), y: Math.round(e.y) });
+                spawnParticles(w.bx, w.by, '#fb923c', 18, 1.3);
+                spawnFloatingText(w.bx, w.by - 26, 'WARP!', '#fdba74', 20);
+                sound.playSlingshot();
+                break;
+              } else if (Math.hypot(e.x - w.bx, e.y - w.by) < w.r + EARTH_RADIUS * 0.4) {
+                spawnParticles(w.bx, w.by, '#fb923c', 16, 1.2);
+                e.x = w.ax; e.y = w.ay;
+                state.warpCooldown = 0.4;
+                state.trail = [];
+                state.currentShotPath.push(null, { x: Math.round(e.x), y: Math.round(e.y) });
+                spawnParticles(w.ax, w.ay, '#22d3ee', 18, 1.3);
+                spawnFloatingText(w.ax, w.ay - 26, 'WARP!', '#67e8f9', 20);
+                sound.playSlingshot();
+                break;
+              }
+            }
+          }
+
+          for (let i = 0; i < state.rings.length; i++) {
+            const rg = state.rings[i];
+            if (!rg.collected && Math.hypot(e.x - rg.x, e.y - rg.y) < rg.r) {
+              rg.collected = true;
+              state.ringCount++;
+              state.ringScore += 600;
+              if (curStage && curStage.isEx) {
+                state.fuel = Math.min(6.0, state.fuel + 1.8);
+              }
+              sound.playOrbitBonus();
+              spawnParticles(rg.x, rg.y, '#34d399', 22, 1.4);
+              spawnFloatingText(rg.x, rg.y - 24, 'RING +600 / FUEL +1.8s!', '#6ee7b7', 20);
+              if (state.rings.length > 0 && state.ringCount === state.rings.length && !state.allRingsCleared) {
+                state.allRingsCleared = true;
+                state.ringScore += 2500;
+                spawnParticles(rg.x, rg.y, '#fde047', 30, 1.6);
+                spawnFloatingText(rg.x, rg.y - 52, '✨ ALL RINGS! +2500 / +0.50x', '#fde047', 22);
+                if (!state.isReplay) showToast('✨ 全リング完全制覇！ +2,500 pts & 倍率 +0.50x', 'border-amber-300/80');
+              }
+            }
+          }
+
+          const speed = Math.hypot(e.vx, e.vy);
+          for (let i = 0; i < state.bodies.length; i++) {
+            const b = state.bodies[i];
+            const d = Math.hypot(e.x - b.x, e.y - b.y);
+            if (d < b.r + EARTH_RADIUS * 0.85) {
+              state.phase = 'crashed';
+              sound.playCrash();
+              state.shake = 12;
+              spawnParticles(e.x, e.y, '#fb923c', 36, 1.5);
+              spawnParticles(e.x, e.y, '#38bdf8', 22, 1.2);
+              showToast(state.isReplay ? 'リプレイ終了（惑星衝突）' : '惑星に衝突！自動でリセットします…', 'border-rose-400/70');
+              setTimeout(() => {
+                if (state.phase === 'crashed') {
+                  if (state.isReplay) stopReplay(true);
+                  else resetEarthForShot();
+                }
+              }, 950);
+              return;
+            }
+            if (d < b.r + EARTH_RADIUS + 20 && state.flightTime - (b.lastGrazeTime || -10) > 0.65) {
+              b.lastGrazeTime = state.flightTime;
+              state.grazeCount++;
+              state.grazeScore += 500;
+              sound.playGraze();
+              spawnFloatingText(e.x, e.y - 28, 'GRAZE! +500', '#fde047', 19);
+              spawnParticles(e.x, e.y, '#fde047', 14, 1.3);
+            }
+            if (d < b.r + 74 && speed > 5.8 && state.flightTime - (b.lastSlingTime || -10) > 0.8) {
+              b.lastSlingTime = state.flightTime;
+              state.slingshotCount++;
+              state.slingshotScore += 400;
+              if (curStage && curStage.isEx) {
+                state.fuel = Math.min(6.0, state.fuel + 1.0);
+              }
+              sound.playSlingshot();
+              spawnFloatingText(e.x, e.y - 24, 'SLINGSHOT +400!', '#38bdf8', 20);
+              spawnParticles(e.x, e.y, '#38bdf8', 12, 1.1);
+              if (!state.isReplay) showToast('スリングショット加速！ +400 pts', 'border-sky-400/70');
+            }
+          }
+
+          for (let i = 0; i < state.holes.length; i++) {
+            const h = state.holes[i];
+            if (Math.hypot(e.x - h.x, e.y - h.y) < h.r + EARTH_RADIUS * 0.55) {
+              state.phase = 'sucking';
+              state.suckTarget = h;
+              sound.playClear();
+              spawnParticles(h.x, h.y, '#fde047', 34, 1.6);
+              spawnParticles(h.x, h.y, '#e879f9', 26, 1.4);
+              state.shake = 8;
+              return;
+            }
+          }
+        }
+
+        state.trail.push({ x: e.x, y: e.y });
+        if (state.trail.length > 90) state.trail.shift();
+        state.ghostSampleTick++;
+        if (state.ghostSampleTick % 3 === 0 && state.currentShotPath.length < 280) {
+          state.currentShotPath.push({ x: Math.round(e.x), y: Math.round(e.y) });
+        }
+      }
+
       function update(dt) {
         state.time += dt;
         state.earth.rot += dt * (state.phase === 'flying' ? 3.2 : 0.45);
@@ -1944,103 +2974,16 @@
         }
 
         if (state.phase === 'flying') {
-          state.flightTime += dt;
-          const e = state.earth;
-          const stepDt = (dt * 60) / SUBSTEPS;
-
-          for (let s = 0; s < SUBSTEPS; s++) {
-            const prevX = e.x;
-            const prevY = e.y;
-
-            const { ax, ay } = computeGravityAccel(e.x, e.y);
-            e.ax = ax;
-            e.ay = ay;
-            e.vx += ax * stepDt;
-            e.vy += ay * stepDt;
-            e.x += e.vx * stepDt;
-            e.y += e.vy * stepDt;
-
-            state.distancePx += Math.hypot(e.x - prevX, e.y - prevY);
-            const newOrbits = Math.floor(state.distancePx / 2000);
-            if (newOrbits > state.orbitCount) {
-              const gained = newOrbits - state.orbitCount;
-              state.orbitCount = newOrbits;
-              sound.playOrbitBonus();
-              spawnFloatingText(e.x, e.y - 28, `ORBIT BONUS +${gained * 500}!`, '#34d399', 22);
-              spawnParticles(e.x, e.y, '#34d399', 18, 1.3);
-            }
-
-            let bounced = false;
-            let hitX = e.x;
-            let hitY = e.y;
-            if (e.x < EARTH_RADIUS) {
-              e.x = EARTH_RADIUS; e.vx = Math.abs(e.vx) * WALL_BOUNCE; bounced = true; hitX = 2;
-            } else if (e.x > WORLD_W - EARTH_RADIUS) {
-              e.x = WORLD_W - EARTH_RADIUS; e.vx = -Math.abs(e.vx) * WALL_BOUNCE; bounced = true; hitX = WORLD_W - 2;
-            }
-            if (e.y < EARTH_RADIUS) {
-              e.y = EARTH_RADIUS; e.vy = Math.abs(e.vy) * WALL_BOUNCE; bounced = true; hitY = 2;
-            } else if (e.y > WORLD_H - EARTH_RADIUS) {
-              e.y = WORLD_H - EARTH_RADIUS; e.vy = -Math.abs(e.vy) * WALL_BOUNCE; bounced = true; hitY = WORLD_H - 2;
-            }
-
-            if (bounced) {
-              state.bounces++;
-              const comboPts = 250 + (state.bounces - 1) * 50;
-              state.bounceScore += comboPts;
-              const speed = Math.hypot(e.vx, e.vy);
-              sound.playBounce(speed / MAX_LAUNCH_SPEED);
-              state.wallRipples.push({ x: hitX, y: hitY, r: 8, life: 1.0 });
-              spawnParticles(hitX, hitY, '#e879f9', 10, 0.9);
-              spawnFloatingText(hitX, hitY, `+${comboPts} (${state.bounces} HIT)`, '#f0abfc', 19);
-              state.shake = Math.max(state.shake, 4);
-              updateStatsUI();
-            }
-
-            const speed = Math.hypot(e.vx, e.vy);
-            for (let i = 0; i < state.bodies.length; i++) {
-              const b = state.bodies[i];
-              const d = Math.hypot(e.x - b.x, e.y - b.y);
-              if (d < b.r + EARTH_RADIUS * 0.85) {
-                state.phase = 'crashed';
-                sound.playCrash();
-                state.shake = 12;
-                spawnParticles(e.x, e.y, '#fb923c', 36, 1.5);
-                spawnParticles(e.x, e.y, '#38bdf8', 22, 1.2);
-                showToast('惑星に衝突！自動でリセットします…', 'border-rose-400/70');
-                setTimeout(() => {
-                  if (state.phase === 'crashed') resetEarthForShot();
-                }, 950);
-                return;
-              }
-              if (d < b.r + 74 && speed > 5.8 && state.time - (b.lastSlingTime || -10) > 0.8) {
-                b.lastSlingTime = state.time;
-                state.slingshotCount++;
-                state.slingshotScore += 400;
-                sound.playSlingshot();
-                spawnFloatingText(e.x, e.y - 24, 'SLINGSHOT +400!', '#38bdf8', 20);
-                spawnParticles(e.x, e.y, '#38bdf8', 12, 1.1);
-                showToast('スリングショット加速！ +400 pts', 'border-sky-400/70');
-              }
-            }
-
-            for (let i = 0; i < state.holes.length; i++) {
-              const h = state.holes[i];
-              if (Math.hypot(e.x - h.x, e.y - h.y) < h.r + EARTH_RADIUS * 0.55) {
-                state.phase = 'sucking';
-                state.suckTarget = h;
-                sound.playClear();
-                spawnParticles(h.x, h.y, '#fde047', 34, 1.6);
-                spawnParticles(h.x, h.y, '#e879f9', 26, 1.4);
-                state.shake = 8;
-                return;
-              }
-            }
+          const speedMul = state.isReplay ? state.replaySpeed : 1;
+          state.physicsAccum += dt * speedMul;
+          // 固定1/60秒ステップで更新することで、60Hz/120Hz端末や倍速リプレイでも完全一致再現
+          let steps = 0;
+          const maxStepsPerFrame = 8 * speedMul;
+          while (state.physicsAccum >= FIXED_DT && state.phase === 'flying' && steps < maxStepsPerFrame) {
+            state.physicsAccum -= FIXED_DT;
+            steps++;
+            stepFlyingPhysics();
           }
-
-          state.trail.push({ x: e.x, y: e.y });
-          if (state.trail.length > 90) state.trail.shift();
-
           updateLiveFlightHud();
         }
         else if (state.phase === 'sucking' && state.suckTarget) {
@@ -2054,7 +2997,11 @@
           if (e.scale <= 0.04) {
             state.phase = 'cleared';
             liveFlightHud.classList.add('hidden');
-            showClearModal();
+            if (state.isRecording) {
+              finishVideoRecording();
+            } else {
+              showClearModal();
+            }
           }
         }
       }
@@ -2068,12 +3015,19 @@
         const kmDist = Math.round(state.distancePx * 10);
 
         let isNewRecord = false;
-        if (!st.isSandbox) {
-          const prev = state.highScores[state.stageIdx] || 0;
+        if (!st.isSandbox && !state.isReplay) {
+          const scoreKey = st.isDaily ? `daily_${st.dailyKey}` : state.stageIdx;
+          const prev = state.highScores[scoreKey] || 0;
           if (bd.finalScore > prev) {
-            state.highScores[state.stageIdx] = bd.finalScore;
+            state.highScores[scoreKey] = bd.finalScore;
             saveHighScores();
             isNewRecord = true;
+          }
+          if ((isNewRecord || !state.ghostTrails[scoreKey]) && state.currentShotPath.length >= 2) {
+            const pathCopy = state.currentShotPath.slice();
+            if (state.suckTarget) pathCopy.push({ x: Math.round(state.suckTarget.x), y: Math.round(state.suckTarget.y) });
+            state.ghostTrails[scoreKey] = pathCopy;
+            saveGhostTrails();
           }
         }
         updateStatsUI();
@@ -2081,16 +3035,17 @@
 
         // オンラインランキング登録ボックスの準備
         state.hasSubmittedCurrentClear = false;
-        if (st.isSandbox) {
+        if (st.isSandbox || state.isReplay) {
           onlineSubmitBox.classList.add('hidden');
           state.lastClearPayload = null;
         } else {
           onlineSubmitBox.classList.remove('hidden');
           state.lastClearPayload = {
-            stage: state.stageIdx + 1,
+            stage: st.stageNum || (state.stageIdx + 1),
             score: bd.finalScore,
             multiplier: bd.totalMul,
-            distance: kmDist
+            distance: kmDist,
+            dailyDate: st.isDaily ? st.dailyKey : ''
           };
           playerNameInput.value = state.playerName;
           submitScoreBtn.disabled = false;
@@ -2107,7 +3062,14 @@
         }
 
         newRecordBadge.classList.toggle('hidden', !isNewRecord);
-        clearTitle.textContent = st.isSandbox ? '実験成功！ブラックホール到達' : `${st.shortName} クリア！`;
+        allRingsBadge.classList.toggle('hidden', !state.allRingsCleared);
+        clearTitle.textContent = state.isReplay
+          ? `🎬 リプレイ完了 (${state.replayInfo ? state.replayInfo.name : '記録'})`
+          : (st.isSandbox ? '実験成功！ブラックホール到達' : `${st.shortName} クリア！`);
+        const hideReplayActions = Boolean(st.isSandbox) || !state.lastLaunchShot;
+        clearReplayBtn.classList.toggle('hidden', hideReplayActions);
+        clearSaveVideoBtn.classList.toggle('hidden', hideReplayActions);
+        clearNextBtn.textContent = st.isDaily ? '🏠 ホームへ' : '次のステージへ →';
         clearSub.textContent = bd.finalScore >= 10000
           ? '圧巻のインフレ神ショット！時空を完全に支配しました！'
           : '見事な重力コントロールでした！';
@@ -2123,6 +3085,17 @@
         bdBouncePts.textContent = `+${bd.bouncePts.toLocaleString()} pts`;
         bdSlingNote.textContent = `(${state.slingshotCount}回)`;
         bdSlingPts.textContent = `+${bd.slingPts.toLocaleString()} pts`;
+        bdGrazeNote.textContent = `(${state.grazeCount}回)`;
+        bdGrazePts.textContent = `+${bd.grazePts.toLocaleString()} pts`;
+        if (state.rings.length > 0 || state.ringCount > 0) {
+          bdRingRow.classList.remove('hidden');
+          bdRingNote.textContent = state.allRingsCleared
+            ? `(${state.ringCount}/${state.rings.length} 完全制覇!)`
+            : `(${state.ringCount}/${state.rings.length})`;
+          bdRingPts.textContent = `+${bd.ringPts.toLocaleString()} pts`;
+        } else {
+          bdRingRow.classList.add('hidden');
+        }
         bdSubtotalPts.textContent = `${bd.subtotal.toLocaleString()} pts`;
 
         bdTotalMul.textContent = `×${bd.totalMul.toFixed(2)}`;
@@ -2136,7 +3109,7 @@
         resTime.textContent = `${state.flightTime.toFixed(1)}s`;
         resDist.textContent = `${kmDist.toLocaleString()}km`;
 
-        clearNextBtn.textContent = state.stageIdx === STAGES.length - 1 ? 'STAGE 1へ戻る →' : '次のステージへ →';
+        clearNextBtn.textContent = st.isDaily ? '🏠 ホームへ' : (state.stageIdx === STAGES.length - 1 ? 'STAGE 1へ戻る →' : '次のステージへ →');
         clearOverlay.classList.remove('hidden');
 
         const startT = performance.now();
@@ -2201,7 +3174,7 @@
           return;
         }
 
-        if (state.phase !== 'aiming') return;
+        if (state.phase !== 'aiming' || state.isReplay) return;
 
         sound.ensureContext();
         canvas.setPointerCapture(ev.pointerId);
@@ -2253,6 +3226,15 @@
         state.drag.pointerId = null;
 
         if (dist >= MIN_DRAG && state.phase === 'aiming') {
+          state.lastLaunchShot = {
+            v: 1,
+            vx: state.drag.vx,
+            vy: state.drag.vy,
+            g: state.gravityScale,
+            grid: state.showGrid ? 1 : 0,
+            pred: state.predictMode
+          };
+          state.physicsAccum = 0;
           state.earth.vx = state.drag.vx;
           state.earth.vy = state.drag.vy;
           state.shots++;
@@ -2296,6 +3278,17 @@
       });
       refreshRankingBtn.addEventListener('click', () => fetchRankings(true));
 
+      rankingCatButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.rankingCategory = btn.dataset.rcat;
+          if (state.rankingCategory === 'normal') state.rankingTab = 'total';
+          else if (state.rankingCategory === 'ex') state.rankingTab = 'exTotal';
+          else state.rankingTab = 'daily';
+          updateRankingTabUI();
+          renderRankingList();
+        });
+      });
+
       rankingTabButtons.forEach(btn => {
         btn.addEventListener('click', () => {
           state.rankingTab = btn.dataset.rtab;
@@ -2319,11 +3312,6 @@
       });
 
       // UIコントロールイベント
-      retryBtn.addEventListener('click', () => {
-        clearOverlay.classList.add('hidden');
-        resetEarthForShot();
-      });
-
       gravitySlider.addEventListener('input', () => {
         if (isSettingsLocked()) return;
         state.gravityScale = parseFloat(gravitySlider.value);
@@ -2345,6 +3333,12 @@
           predictButtons.forEach(b => b.classList.toggle('active', b === btn));
           updateMultiplierUI(true);
         });
+      });
+
+      toggleGhostBtn.addEventListener('click', () => {
+        state.showGhost = !state.showGhost;
+        toggleGhostBtn.classList.toggle('active', state.showGhost);
+        showToast(state.showGhost ? 'ゴースト軌道表示: ON' : 'ゴースト軌道表示: OFF', 'border-cyan-400/50');
       });
 
       toggleVectorBtn.addEventListener('click', () => {
@@ -2401,15 +3395,77 @@
       });
 
       closeClearBtn.addEventListener('click', () => {
+        if (state.isReplay) { stopReplay(true); return; }
         clearOverlay.classList.add('hidden');
         state.shots = 0;
         resetEarthForShot();
       });
 
       clearNextBtn.addEventListener('click', () => {
+        const curSt = STAGES[state.stageIdx];
+        if (state.isReplay) {
+          stopReplay(false);
+        }
         clearOverlay.classList.add('hidden');
-        const nextIdx = (state.stageIdx + 1) % STAGES.length;
+        if (curSt && curSt.isDaily) {
+          openHomeScreen();
+          return;
+        }
+        const sameModeIdxs = STAGES
+          .map((s, i) => ({ s, i }))
+          .filter(x => !x.s.isDaily && (curSt && curSt.isEx ? Boolean(x.s.isEx) : !x.s.isEx))
+          .map(x => x.i);
+        const pos = sameModeIdxs.indexOf(state.stageIdx);
+        const nextIdx = pos >= 0 ? sameModeIdxs[(pos + 1) % sameModeIdxs.length] : 0;
         loadStage(nextIdx);
+      });
+
+      clearSaveVideoBtn.addEventListener('click', () => {
+        startVideoRecordingReplay();
+      });
+
+      clearReplayBtn.addEventListener('click', () => {
+        if (!state.lastLaunchShot) return;
+        const name = state.isReplay && state.replayInfo ? state.replayInfo.name : (state.playerName.trim() || 'あなたのショット');
+        startReplay(state.stageIdx + 1, {
+          name,
+          shotData: state.lastLaunchShot,
+          fromRanking: Boolean(state.isReplay && state.replayInfo && state.replayInfo.fromRanking)
+        });
+      });
+
+      replaySpeed1Btn.addEventListener('click', () => { state.replaySpeed = 1; updateReplaySpeedUI(); });
+      replaySpeed2Btn.addEventListener('click', () => { state.replaySpeed = 2; updateReplaySpeedUI(); });
+      replaySpeed4Btn.addEventListener('click', () => { state.replaySpeed = 4; updateReplaySpeedUI(); });
+      replayRestartBtn.addEventListener('click', () => {
+        if (state.replayInfo) startReplay(state.replayInfo.stage, state.replayInfo);
+      });
+      replayExitBtn.addEventListener('click', () => stopReplay(true));
+      universeToggleBtn.addEventListener('click', () => toggleUniverseMode(true));
+      homeUniverseToggleBtn.addEventListener('click', () => toggleUniverseMode(false));
+      dailyModeBtn.addEventListener('click', () => {
+        loadStage(DAILY_STAGE_IDX);
+        closeHomeScreen();
+      });
+      homeDailyBtn.addEventListener('click', () => {
+        loadStage(DAILY_STAGE_IDX);
+        closeHomeScreen();
+      });
+
+      rankingListBody.addEventListener('click', (ev) => {
+        const btn = ev.target.closest('button[data-replay-stage]');
+        if (!btn || !state.rankingCache) return;
+        const stKey = btn.dataset.replayStage;
+        const rowIdx = Number(btn.dataset.replayIdx);
+        const rows = (state.rankingCache.stages && state.rankingCache.stages[stKey]) || [];
+        const row = rows[rowIdx];
+        if (!row) return;
+        startReplay(Number(stKey), {
+          name: row.name,
+          score: row.score,
+          shotData: row.shotData,
+          fromRanking: true
+        });
       });
 
       window.addEventListener('keydown', (ev) => {
@@ -2426,10 +3482,6 @@
           }
         }
         if (!homeOverlay.classList.contains('hidden')) return;
-        if (ev.key === 'r' || ev.key === 'R') {
-          clearOverlay.classList.add('hidden');
-          resetEarthForShot();
-        }
       });
 
       window.addEventListener('resize', resizeCanvas);
@@ -2470,8 +3522,10 @@
         drawWallRipples();
 
         for (let i = 0; i < state.holes.length; i++) drawBlackHole(state.holes[i]);
+        drawExGimmicks();
         for (let i = 0; i < state.bodies.length; i++) drawPlanet(state.bodies[i]);
 
+        if (state.showGhost && !state.isRecording) drawGhostTrail();
         drawTrail();
         if (state.phase === 'aiming' && state.drag.active) drawAimAssist();
         if (state.phase !== 'crashed') drawEarth();
@@ -2538,7 +3592,7 @@
               if (dist < 1) continue;
 
               const rawPull = (src.mass * state.gravityScale * 3.8) / (dist + 52);
-              const pull = Math.min(rawPull, dist * 0.78);
+              const pull = Math.max(-dist * 0.65, Math.min(rawPull, dist * 0.78));
               dispX += (dx / dist) * pull;
               dispY += (dy / dist) * pull;
             }
@@ -2666,11 +3720,141 @@
         ctx.restore();
       }
 
+      function drawRecordingOverlay() {
+        const st = STAGES[state.stageIdx];
+        const bd = computeScoreBreakdown();
+        const km = Math.round(state.distancePx * 10).toLocaleString();
+        ctx.save();
+        ctx.fillStyle = 'rgba(4, 10, 26, 0.78)';
+        ctx.strokeStyle = 'rgba(34, 211, 238, 0.55)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(WORLD_W - 332, 16, 316, 66, 14);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#67e8f9';
+        ctx.font = 'bold 13px Orbitron, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`GRAVITY SHOT  |  ${st ? st.shortName : ''}`, WORLD_W - 318, 38);
+
+        ctx.fillStyle = '#fde047';
+        ctx.font = '900 22px Orbitron, sans-serif';
+        ctx.fillText(`${bd.finalScore.toLocaleString()} pts`, WORLD_W - 318, 67);
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = 'bold 12px Orbitron, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(`×${bd.totalMul.toFixed(2)}  /  ${km} km`, WORLD_W - 28, 65);
+
+        if (state.recordingTailActive) {
+          ctx.fillStyle = 'rgba(4, 10, 26, 0.72)';
+          ctx.strokeStyle = 'rgba(253, 224, 71, 0.75)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(WORLD_W / 2 - 210, WORLD_H / 2 - 52, 420, 104, 20);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#67e8f9';
+          ctx.font = 'bold 16px Orbitron, sans-serif';
+          ctx.fillText(`${st ? st.shortName : ''}  CLEAR!`, WORLD_W / 2, WORLD_H / 2 - 14);
+
+          ctx.fillStyle = '#fde047';
+          ctx.font = '900 34px Orbitron, sans-serif';
+          ctx.fillText(`${bd.finalScore.toLocaleString()} pts`, WORLD_W / 2, WORLD_H / 2 + 28);
+        }
+        ctx.restore();
+      }
+
+      function drawExGimmicks() {
+        // ワームホール対
+        for (let i = 0; i < state.wormholes.length; i++) {
+          const w = state.wormholes[i];
+          ctx.save();
+          ctx.setLineDash([6, 8]);
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(w.ax, w.ay);
+          ctx.lineTo(w.bx, w.by);
+          ctx.stroke();
+          ctx.restore();
+
+          const portals = [
+            { x: w.ax, y: w.ay, c1: '#22d3ee', c2: 'rgba(34, 211, 238, 0.28)', label: 'IN' },
+            { x: w.bx, y: w.by, c1: '#fb923c', c2: 'rgba(251, 146, 60, 0.28)', label: 'OUT' }
+          ];
+          for (const p of portals) {
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            const g = ctx.createRadialGradient(0, 0, w.r * 0.2, 0, 0, w.r * 1.8);
+            g.addColorStop(0, p.c2);
+            g.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(0, 0, w.r * 1.8, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.rotate(state.time * 3.2);
+            ctx.strokeStyle = p.c1;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(0, 0, w.r, 0, Math.PI * 1.45);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(0, 0, w.r * 0.65, Math.PI, Math.PI * 2.3);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        // 重力リング
+        for (let i = 0; i < state.rings.length; i++) {
+          const rg = state.rings[i];
+          if (rg.collected) continue;
+          ctx.save();
+          ctx.translate(rg.x, rg.y);
+          const pulse = 1 + 0.06 * Math.sin(state.time * 4.5 + i);
+          ctx.scale(pulse, pulse);
+          ctx.strokeStyle = 'rgba(52, 211, 153, 0.85)';
+          ctx.lineWidth = 3;
+          ctx.setLineDash([10, 6]);
+          ctx.beginPath();
+          ctx.arc(0, 0, rg.r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = 'rgba(16, 185, 129, 0.12)';
+          ctx.fill();
+          ctx.fillStyle = '#a7f3d0';
+          ctx.font = 'bold 11px Orbitron, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('+1.8s / +0.25x', 0, 4);
+          ctx.restore();
+        }
+
+        // ホワイトホールの反発波リング
+        for (let i = 0; i < state.bodies.length; i++) {
+          const b = state.bodies[i];
+          if (b.type !== 'whitehole') continue;
+          const wave = (state.time * 0.9 + i * 0.4) % 1;
+          ctx.save();
+          ctx.strokeStyle = `rgba(167, 243, 208, ${(1 - wave) * 0.55})`;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r + wave * 68, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
       function drawPlanet(b) {
         ctx.save();
         ctx.translate(b.x, b.y);
 
-        const auraColor = b.type === 'mars' ? 'rgba(249, 115, 22, 0.18)'
+        const auraColor = b.type === 'whitehole' ? 'rgba(110, 231, 183, 0.30)'
+                        : b.type === 'mars' ? 'rgba(249, 115, 22, 0.18)'
                         : b.type === 'jupiter' ? 'rgba(245, 158, 11, 0.22)'
                         : b.type === 'saturn' ? 'rgba(250, 204, 21, 0.18)'
                         : 'rgba(56, 189, 248, 0.22)';
@@ -2689,7 +3873,14 @@
         ctx.arc(0, 0, b.r, 0, Math.PI * 2);
         ctx.clip();
 
-        if (b.type === 'mars') {
+        if (b.type === 'whitehole') {
+          const g = ctx.createRadialGradient(-b.r * 0.25, -b.r * 0.25, b.r * 0.08, 0, 0, b.r * 1.1);
+          g.addColorStop(0, '#ffffff');
+          g.addColorStop(0.55, '#a7f3d0');
+          g.addColorStop(1, '#059669');
+          ctx.fillStyle = g;
+          ctx.fillRect(-b.r, -b.r, b.r * 2, b.r * 2);
+        } else if (b.type === 'mars') {
           const g = ctx.createRadialGradient(-b.r * 0.3, -b.r * 0.3, b.r * 0.1, 0, 0, b.r * 1.15);
           g.addColorStop(0, '#fdba74');
           g.addColorStop(0.45, '#ea580c');
@@ -2871,6 +4062,44 @@
         ctx.restore();
       }
 
+      function drawGhostTrail() {
+        const st = STAGES[state.stageIdx];
+        if (!st || st.isSandbox) return;
+        const scoreKey = st.isDaily ? `daily_${st.dailyKey}` : state.stageIdx;
+        const pts = state.ghostTrails[scoreKey];
+        if (!pts || pts.length < 2) return;
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(167, 139, 250, 0.38)';
+        ctx.lineWidth = 2.4;
+        ctx.setLineDash([7, 7]);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        let started = false;
+        for (let i = 0; i < pts.length; i++) {
+          const pt = pts[i];
+          if (!pt) { started = false; continue; }
+          if (!started) { ctx.moveTo(pt.x, pt.y); started = true; }
+          else { ctx.lineTo(pt.x, pt.y); }
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const mid = pts[Math.floor(pts.length * 0.45)];
+        if (mid) {
+          ctx.font = '700 10px Orbitron, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+          ctx.beginPath();
+          ctx.roundRect(mid.x - 24, mid.y - 18, 48, 16, 6);
+          ctx.fill();
+          ctx.fillStyle = 'rgba(196, 181, 253, 0.9)';
+          ctx.fillText('BEST', mid.x, mid.y - 7);
+        }
+        ctx.restore();
+      }
+
       function drawAimAssist() {
         const d = state.drag;
         const dist = Math.hypot(d.startX - d.currX, d.startY - d.currY);
@@ -2916,17 +4145,23 @@
         drawArrow(state.earth.x, state.earth.y, tipX, tipY, arrowColor, 4.5);
 
         const pct = Math.round(d.power * 100);
-        ctx.font = '800 14px Orbitron, sans-serif';
+        const deg = -angle * (180 / Math.PI);
+        const degStr = `${deg >= 0 ? '+' : ''}${deg.toFixed(1)}°`;
+        const pillX = Math.max(72, Math.min(WORLD_W - 72, backX));
+        const pillY = Math.max(20, Math.min(WORLD_H - 20, backY));
+        ctx.font = '800 13px Orbitron, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
         ctx.beginPath();
-        ctx.roundRect(backX - 34, backY - 14, 68, 26, 8);
+        ctx.roundRect(pillX - 66, pillY - 15, 132, 28, 9);
         ctx.fill();
         ctx.strokeStyle = arrowColor;
         ctx.lineWidth = 1.5;
         ctx.stroke();
+        ctx.fillStyle = '#67e8f9';
+        ctx.fillText(degStr, pillX - 24, pillY + 4);
         ctx.fillStyle = '#ffffff';
-        ctx.fillText(`${pct}%`, backX, backY + 4);
+        ctx.fillText(`${pct}%`, pillX + 36, pillY + 4);
         ctx.restore();
       }
 
@@ -3010,6 +4245,9 @@
         ctx.shadowColor = 'rgba(34, 211, 238, 0.5)';
         ctx.shadowBlur = 14;
         ctx.beginPath();
+        if (state.isRecording) {
+          drawRecordingOverlay();
+        }
         ctx.roundRect(1.5, 1.5, WORLD_W - 3, WORLD_H - 3, 16);
         ctx.stroke();
         ctx.restore();
